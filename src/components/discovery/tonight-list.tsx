@@ -11,7 +11,7 @@ interface TonightListProps {
 
 export function TonightList({ items, selectedId, onSelect }: TonightListProps) {
   return (
-    <SurfacePanel tone="low" className="flex h-full min-h-0 flex-col gap-2 overflow-hidden p-2 lg:gap-4 lg:p-4">
+    <SurfacePanel framed={false} tone="low" className="flex h-full min-h-0 flex-col gap-2 overflow-hidden p-2 lg:gap-4 lg:p-4">
       <div className="flex shrink-0 items-center justify-between gap-2">
         <p className="font-display text-sm font-semibold text-on-surface">Prominent Tonight</p>
         <p className="text-xs text-on-surface-variant">Sorted by elevation</p>
@@ -31,7 +31,7 @@ export function TonightList({ items, selectedId, onSelect }: TonightListProps) {
                     <button
                       type="button"
                       className={cn(
-                        'flex w-full items-center justify-between gap-4 rounded-md border border-outline-variant px-4 py-2 text-left transition',
+                        'flex w-full items-center justify-between gap-4 rounded-md px-4 py-2 text-left transition',
                         selected
                           ? 'bg-surface-container-high text-primary'
                           : 'bg-surface-container-low text-on-surface hover:bg-surface-container-high',

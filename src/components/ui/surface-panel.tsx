@@ -3,6 +3,7 @@ import { cn } from '@/lib/cn'
 
 type SurfacePanelProps = HTMLAttributes<HTMLDivElement> & {
   tone?: 'low' | 'default' | 'high' | 'lowest'
+  framed?: boolean
 }
 
 const TONE_CLASS = {
@@ -16,12 +17,14 @@ export function SurfacePanel({
   children,
   className,
   tone = 'default',
+  framed = true,
   ...props
 }: SurfacePanelProps) {
   return (
     <div
       className={cn(
-        'rounded-md border border-outline-variant',
+        'rounded-md',
+        framed && 'border border-outline-variant',
         TONE_CLASS[tone],
         className,
       )}

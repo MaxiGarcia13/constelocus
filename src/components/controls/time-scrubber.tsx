@@ -63,7 +63,7 @@ export function TimeScrubber({
   })
 
   return (
-    <SurfacePanel tone="low" className="flex shrink-0 flex-col gap-2 p-2 lg:gap-4 lg:p-4">
+    <SurfacePanel tone="low" framed={false} className="flex shrink-0 flex-col gap-2 rounded-md bg-surface-container-low p-4 lg:border lg:border-outline-variant">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <p className="text-xs font-semibold tracking-wide text-outline uppercase">Tonight</p>

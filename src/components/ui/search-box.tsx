@@ -112,10 +112,11 @@ export function SearchBox({
     <div ref={rootRef} className={cn('relative', open && 'z-20')}>
       <div
         className={cn(
-          'flex items-center rounded-md border border-outline-variant bg-surface-container px-4 py-2 transition-colors',
-          open && 'border-primary',
+          'flex items-center rounded-md bg-surface-container px-4 py-2 ring-1 ring-outline-variant/60 transition-colors',
+          open && 'ring-primary',
         )}
       >
+
         <label htmlFor={inputId} className="sr-only">{label}</label>
         <input
           id={inputId}
@@ -152,7 +153,7 @@ export function SearchBox({
               ref={listRef}
               id={listId}
               role="listbox"
-              className="absolute inset-x-0 top-full z-30 mt-1 max-h-48 overflow-y-auto rounded-md border border-outline-variant bg-surface-container-high py-1"
+              className="absolute inset-x-0 top-full z-30 mt-1 max-h-48 overflow-y-auto rounded-md bg-surface-container-high py-1 shadow-lg ring-1 ring-outline-variant/40"
             >
               {options.length === 0
                 ? <p className="px-4 py-2 text-sm text-on-surface-variant">{emptyMessage}</p>

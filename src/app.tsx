@@ -14,6 +14,7 @@ import {
 import { useDeviceHeading } from '@/hooks/use-device-heading'
 import { useObserver } from '@/hooks/use-observer'
 import { useSkyTime } from '@/hooks/use-sky-time'
+import { cn } from '@/lib/cn'
 
 const DEFAULT_DISPLAY: SkyMapDisplayOptions = {
   showLines: true,
@@ -85,66 +86,57 @@ export function App() {
 
   return (
     <div className="relative flex h-dvh flex-col overflow-hidden bg-surface text-on-surface">
-      <header className="shrink-0 border-b border-outline-variant bg-surface">
-        <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2">
+      <header className="shrink-0 bg-surface/90 backdrop-blur-md lg:border-b lg:border-outline-variant">
+        <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-2 px-2 py-2 lg:px-4">
           <div className="flex min-w-0 items-center gap-2">
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-full border border-outline-variant bg-surface-container-high text-primary">
-              <span className="material-symbols-outlined text-base" aria-hidden>nights_stay</span>
-            </div>
-            <div className="min-w-0">
-              <h1 className="font-display text-lg font-bold tracking-tight text-on-surface sm:text-xl">
-                Constelocus
-              </h1>
-              <p className="hidden truncate text-xs text-on-surface-variant sm:block">
-                Night-vision sky chart & constellation guide
-              </p>
-            </div>
+            <span className="material-symbols-outlined shrink-0 text-primary" aria-hidden>
+              nights_stay
+            </span>
+            <h1 className="truncate font-display text-base font-bold tracking-tight text-on-surface lg:text-xl">
+              Constelocus
+            </h1>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1 lg:gap-2">
             <button
               type="button"
-              className="flex max-w-40 items-center gap-2 rounded-md border border-outline-variant bg-surface-container px-2 py-1 text-left sm:max-w-none"
+              className="flex max-w-28 items-center gap-1 rounded-full px-2 py-1 text-left hover:bg-surface-container-high lg:max-w-none lg:gap-2"
               onClick={() => setLocationOpen(true)}
+              aria-label={`Location: ${label}`}
             >
               <span className="material-symbols-outlined shrink-0 text-base text-on-surface-variant" aria-hidden>
                 location_on
               </span>
-              <div className="min-w-0">
-                <p className="truncate text-sm text-on-surface">{label}</p>
-                <p className="hidden font-mono text-xs tabular-nums text-on-surface-variant sm:block">
+              <span className="min-w-0">
+                <span className="block truncate text-sm text-on-surface">{label}</span>
+                <span className="hidden font-mono text-xs tabular-nums text-on-surface-variant lg:block">
                   {coordSummary}
-                </p>
-              </div>
+                </span>
+              </span>
             </button>
             <button
               type="button"
               aria-label="Detect current location"
-              className="flex size-8 items-center justify-center rounded-full border border-outline-variant bg-surface-container-high text-on-surface transition hover:text-primary"
+              className="flex size-8 items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container-high hover:text-primary"
               onClick={requestLocation}
             >
               <span className="material-symbols-outlined text-base" aria-hidden>my_location</span>
-            </button>
-            <button
-              type="button"
-              className="hidden rounded border border-outline-variant bg-surface-container-high px-2 py-1 text-sm font-semibold text-on-surface transition hover:bg-surface-container-highest sm:inline-flex"
-              onClick={() => setLocationOpen(true)}
-            >
-              Change Location
             </button>
             {compass.supported
               ? (
                   <button
                     type="button"
+                    aria-label="Toggle compass"
                     aria-pressed={compass.enabled}
-                    className={`rounded border px-2 py-1 text-sm font-semibold transition ${
+                    className={cn(
+                      'flex size-8 items-center justify-center rounded-full transition',
                       compass.enabled
-                        ? 'border-primary bg-primary/15 text-primary'
-                        : 'border-outline-variant bg-surface-container-high text-on-surface'
-                    }`}
+                        ? 'bg-primary/15 text-primary'
+                        : 'text-on-surface-variant hover:bg-surface-container-high',
+                    )}
                     onClick={compass.toggle}
                   >
-                    Compass
+                    <span className="material-symbols-outlined text-base" aria-hidden>explore</span>
                   </button>
                 )
               : null}
@@ -152,8 +144,8 @@ export function App() {
         </div>
       </header>
 
-      <main className="relative mx-auto flex min-h-0 w-full max-w-7xl flex-1 overflow-hidden p-2 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-4 lg:p-4">
-        <section className="flex min-h-0 min-w-0 flex-1 flex-col gap-2 overflow-hidden pb-20 lg:gap-4 lg:pb-0">
+      <main className="relative mx-auto flex min-h-0 w-full max-w-7xl flex-1 overflow-hidden lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-4 lg:p-4">
+        <section className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden pb-14 lg:gap-4 lg:pb-0">
           <SkyMapPanel
             observer={observer}
             date={date}

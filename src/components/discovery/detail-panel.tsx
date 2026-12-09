@@ -11,7 +11,7 @@ interface DetailPanelProps {
 
 function MetricCard({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex flex-col gap-1 rounded-md border border-outline-variant bg-surface-container-low p-2">
+    <div className="flex flex-col gap-1 rounded-md bg-surface-container-low p-2">
       <p className="text-xs text-on-surface-variant">{label}</p>
       <p className="font-mono text-sm tabular-nums text-on-surface">{value}</p>
     </div>
@@ -21,7 +21,7 @@ function MetricCard({ label, value }: { label: string; value: string }) {
 export function DetailPanel({ sighting, onJumpToBestTime }: DetailPanelProps) {
   if (!sighting) {
     return (
-      <SurfacePanel className="flex flex-col gap-2 p-2 lg:gap-4 lg:p-4">
+      <SurfacePanel framed={false} className="flex flex-col gap-2 p-2 lg:gap-4 lg:p-4">
         <p className="text-xs font-semibold tracking-wide text-outline uppercase">Where to Look</p>
         <p className="text-sm text-on-surface-variant">
           Select a constellation from the list or search to highlight it on the sky.
@@ -40,7 +40,7 @@ export function DetailPanel({ sighting, onJumpToBestTime }: DetailPanelProps) {
   const brightest = `${sighting.brightestStar.name} (${sighting.brightestStar.magnitude.toFixed(2)} mag)`
 
   return (
-    <SurfacePanel className="flex flex-col gap-2 p-2 lg:gap-4 lg:p-4" data-testid="detail-panel" tone="low">
+    <SurfacePanel framed={false} className="flex flex-col gap-2 p-2 lg:gap-4 lg:p-4" data-testid="detail-panel" tone="low">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="text-xs font-semibold tracking-wide text-outline uppercase">Where to Look</p>
@@ -56,7 +56,7 @@ export function DetailPanel({ sighting, onJumpToBestTime }: DetailPanelProps) {
         <StatusBadge status={sighting.status} />
       </div>
 
-      <div className="flex items-center gap-2 rounded-md border border-outline-variant bg-surface-container-high p-2 lg:gap-4 lg:p-4">
+      <div className="flex items-center gap-2 rounded-md bg-surface-container-high p-2 lg:gap-4 lg:p-4">
         <span className="material-symbols-outlined shrink-0 text-primary" aria-hidden>navigation</span>
         <p className="text-sm text-on-surface">{whereToLook({
           altitudeDegrees: sighting.altitudeDegrees,
@@ -72,7 +72,7 @@ export function DetailPanel({ sighting, onJumpToBestTime }: DetailPanelProps) {
         <MetricCard label="Best Tonight" value={formatPeakTime(sighting.peakAt)} />
       </div>
 
-      <div className="flex flex-col gap-1 border-t border-outline-variant pt-2 lg:gap-2 lg:pt-4">
+      <div className="flex flex-col gap-1 pt-2 lg:gap-2 lg:pt-4">
         <p className="font-display text-sm font-semibold text-on-surface">Origin & How to Spot It</p>
         <p className="line-clamp-3 text-sm text-on-surface-variant lg:line-clamp-4">
           {sighting.constellation.mythology}
