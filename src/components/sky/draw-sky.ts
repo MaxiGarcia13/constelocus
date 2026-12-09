@@ -1,20 +1,23 @@
-import type { SkyModel } from '@/domain/sky-model';
-import { constellationsById } from '@/data/constellations';
+import { constellationsById } from '@/data/constellations'
+import { DEG_TO_RAD } from '@/domain/angles'
+import { screenAzimuth } from '@/domain/heading'
+import type { SkyModel } from '@/domain/sky-model'
 
 const CARDINALS: Array<{ label: string; azimuth: number }> = [
   { label: 'N', azimuth: 0 },
   { label: 'E', azimuth: 90 },
   { label: 'S', azimuth: 180 },
   { label: 'W', azimuth: 270 },
-];
+]
 
-export interface DrawSkyOptions {
-  model: SkyModel;
-  selectedConstellationId: string | null;
-  accent: string;
-  fog: string;
-  line: string;
-  highlight: string;
+export type DrawSkyOptions = {
+  model: SkyModel
+  selectedConstellationId: string | null
+  accent: string
+  fog: string
+  line: string
+  highlight: string
+  headingDegrees?: number
 }
 
 function starRadius(magnitude: number): number {
@@ -23,9 +26,17 @@ function starRadius(magnitude: number): number {
 
 export function drawSky(
   ctx: CanvasRenderingContext2D,
-  { model, selectedConstellationId, accent, fog, line, highlight }: DrawSkyOptions,
+  {
+    model,
+    selectedConstellationId,
+    accent,
+    fog,
+    line,
+    highlight,
+    headingDegrees = 0,
+  }: DrawSkyOptions,
 ): void {
-  const { frame, projectedStars, lines } = model;
+  const { frame, projectedStars, lines } = model
   const selectedMembers = new Set(
     selectedConstellationId
       ? (constellationsById[selectedConstellationId]?.memberStarIds ?? [])
@@ -55,16 +66,15 @@ export function drawSky(
   ctx.stroke();
 
   for (const { label, azimuth } of CARDINALS) {
-    const rad = (azimuth * Math.PI) / 180;
-
-    const labelRadius = Math.max(0, frame.radius - 16);
-    const x = frame.centerX + Math.sin(rad) * labelRadius;
-    const y = frame.centerY - Math.cos(rad) * labelRadius;
-    ctx.fillStyle = accent;
-    ctx.font = '600 12px Outfit, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(label, x, y);
+    const rad = screenAzimuth(azimuth, headingDegrees) * DEG_TO_RAD
+    const labelRadius = Math.max(0, frame.radius - 16)
+    const x = frame.centerX + Math.sin(rad) * labelRadius
+    const y = frame.centerY - Math.cos(rad) * labelRadius
+    ctx.fillStyle = accent
+    ctx.font = '600 12px Outfit, sans-serif'
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.fillText(label, x, y)
   }
 
   for (const segment of lines) {

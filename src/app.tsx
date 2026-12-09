@@ -9,15 +9,17 @@ import {
   getConstellationSighting,
   listTonightModel,
 } from '@/domain/app-selectors';
-import { useObserver } from '@/hooks/use-observer';
-import { useSkyTime } from '@/hooks/use-sky-time';
+import { useDeviceHeading } from '@/hooks/use-device-heading'
+import { useObserver } from '@/hooks/use-observer'
+import { useSkyTime } from '@/hooks/use-sky-time'
 
 export function App() {
-  const { observer, label, geoError, setManual } = useObserver();
-  const { date, offsetMinutes, setOffsetMinutes, resetToNow, jumpToDate, isNow } = useSkyTime();
-  const [selectedConstellationId, setSelectedConstellationId] = useState<string | null>(null);
-  const [hasUserSelected, setHasUserSelected] = useState(false);
-  const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
+  const { observer, label, geoError, setManual } = useObserver()
+  const { date, offsetMinutes, setOffsetMinutes, resetToNow, jumpToDate, isNow } = useSkyTime()
+  const compass = useDeviceHeading()
+  const [selectedConstellationId, setSelectedConstellationId] = useState<string | null>(null)
+  const [hasUserSelected, setHasUserSelected] = useState(false)
+  const [mobileSheetOpen, setMobileSheetOpen] = useState(false)
 
   const tonight = useMemo(() => listTonightModel(observer, date), [observer, date]);
 
@@ -70,7 +72,12 @@ export function App() {
     isNow,
     onOffsetChange: setOffsetMinutes,
     onResetTime: resetToNow,
-  };
+    compassSupported: compass.supported,
+    compassEnabled: compass.enabled,
+    compassStatus: compass.status,
+    compassHeading: compass.headingDegrees,
+    onToggleCompass: compass.toggle,
+  }
 
   return (
     <div className="relative h-dvh overflow-hidden bg-sky text-fog">
@@ -78,6 +85,7 @@ export function App() {
         observer={observer}
         date={date}
         selectedConstellationId={selectedConstellationId}
+        headingDegrees={compass.headingDegrees}
       />
 
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_40%,rgb(5_5_8/0.55)_100%)]" />
