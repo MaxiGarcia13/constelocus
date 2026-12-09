@@ -1,11 +1,11 @@
-import { GlassPanel } from '@/components/ui/glass-panel'
-import { visibilityLabel, whereToLook } from '@/domain/directions'
-import type { ConstellationSighting } from '@/domain/tonight'
-import { formatPeakTime } from '@/domain/tonight'
+import type { ConstellationSighting } from '@/domain/tonight';
+import { GlassPanel } from '@/components/ui/glass-panel';
+import { visibilityLabel, whereToLook } from '@/domain/directions';
+import { formatPeakTime } from '@/domain/tonight';
 
-type DetailPanelProps = {
-  sighting: ConstellationSighting | null
-  onJumpToBestTime?: (peakAt: Date) => void
+interface DetailPanelProps {
+  sighting: ConstellationSighting | null;
+  onJumpToBestTime?: (peakAt: Date) => void;
 }
 
 export function DetailPanel({ sighting, onJumpToBestTime }: DetailPanelProps) {
@@ -17,17 +17,17 @@ export function DetailPanel({ sighting, onJumpToBestTime }: DetailPanelProps) {
           Select a constellation from the list or search to highlight it on the sky.
         </p>
       </GlassPanel>
-    )
+    );
   }
 
   const coords = {
     altitudeDegrees: sighting.altitudeDegrees,
     azimuthDegrees: sighting.azimuthDegrees,
-  }
-  const canJumpToPeak =
-    sighting.peakAltitudeDegrees > 0
-    && sighting.status !== 'visible'
-    && typeof onJumpToBestTime === 'function'
+  };
+  const canJumpToPeak
+    = sighting.peakAltitudeDegrees > 0
+      && sighting.status !== 'visible'
+      && typeof onJumpToBestTime === 'function';
 
   return (
     <GlassPanel className="p-4" data-testid="detail-panel">
@@ -41,11 +41,17 @@ export function DetailPanel({ sighting, onJumpToBestTime }: DetailPanelProps) {
         </div>
         <div>
           <dt className="text-fog-dim">Bearing</dt>
-          <dd className="text-fog">{Math.round(sighting.azimuthDegrees)}°</dd>
+          <dd className="text-fog">
+            {Math.round(sighting.azimuthDegrees)}
+            °
+          </dd>
         </div>
         <div>
           <dt className="text-fog-dim">Elevation</dt>
-          <dd className="text-fog">{Math.round(sighting.altitudeDegrees)}°</dd>
+          <dd className="text-fog">
+            {Math.round(sighting.altitudeDegrees)}
+            °
+          </dd>
         </div>
         <div>
           <dt className="text-fog-dim">Brightest</dt>
@@ -54,21 +60,25 @@ export function DetailPanel({ sighting, onJumpToBestTime }: DetailPanelProps) {
       </dl>
       <p className="mt-4 text-sm text-fog-dim">{sighting.constellation.mythology}</p>
       <p className="mt-4 text-sm text-fog">
-        Best viewing tonight around {formatPeakTime(sighting.peakAt)}
+        Best viewing tonight around
+        {' '}
+        {formatPeakTime(sighting.peakAt)}
         {sighting.peakAltitudeDegrees > 0
           ? ` (${Math.round(sighting.peakAltitudeDegrees)}° elevation)`
           : ' (stays low or below the horizon)'}
         .
       </p>
-      {canJumpToPeak ? (
-        <button
-          type="button"
-          className="mt-4 w-full rounded-xl bg-amber/15 px-4 py-2 text-sm text-amber transition hover:bg-amber/25"
-          onClick={() => onJumpToBestTime(sighting.peakAt)}
-        >
-          Show sky at best time
-        </button>
-      ) : null}
+      {canJumpToPeak
+        ? (
+            <button
+              type="button"
+              className="mt-4 w-full rounded-xl bg-amber/15 px-4 py-2 text-sm text-amber transition hover:bg-amber/25"
+              onClick={() => onJumpToBestTime(sighting.peakAt)}
+            >
+              Show sky at best time
+            </button>
+          )
+        : null}
     </GlassPanel>
-  )
+  );
 }

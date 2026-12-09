@@ -1,12 +1,12 @@
-import { GlassPanel } from '@/components/ui/glass-panel'
-import { SKY_TIME_MAX_OFFSET, SKY_TIME_MIN_OFFSET } from '@/hooks/use-sky-time'
+import { GlassPanel } from '@/components/ui/glass-panel';
+import { SKY_TIME_MAX_OFFSET, SKY_TIME_MIN_OFFSET } from '@/hooks/use-sky-time';
 
-type TimeScrubberProps = {
-  date: Date
-  offsetMinutes: number
-  isNow: boolean
-  onOffsetChange: (minutes: number) => void
-  onReset: () => void
+interface TimeScrubberProps {
+  date: Date;
+  offsetMinutes: number;
+  isNow: boolean;
+  onOffsetChange: (minutes: number) => void;
+  onReset: () => void;
 }
 
 export function TimeScrubber({
@@ -55,5 +55,5 @@ export function TimeScrubber({
         <span>+18h</span>
       </div>
     </GlassPanel>
-  )
+  );
 }

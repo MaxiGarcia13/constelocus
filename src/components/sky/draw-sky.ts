@@ -56,9 +56,10 @@ export function drawSky(
 
   for (const { label, azimuth } of CARDINALS) {
     const rad = (azimuth * Math.PI) / 180;
-    const labelRadius = frame.radius + 14;
-    const x = Math.min(frame.width - 12, Math.max(12, frame.centerX + Math.sin(rad) * labelRadius));
-    const y = Math.min(frame.height - 12, Math.max(12, frame.centerY - Math.cos(rad) * labelRadius));
+
+    const labelRadius = Math.max(0, frame.radius - 16);
+    const x = frame.centerX + Math.sin(rad) * labelRadius;
+    const y = frame.centerY - Math.cos(rad) * labelRadius;
     ctx.fillStyle = accent;
     ctx.font = '600 12px Outfit, sans-serif';
     ctx.textAlign = 'center';

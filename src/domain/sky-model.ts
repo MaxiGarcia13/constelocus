@@ -1,16 +1,12 @@
 import type { Constellation, Star } from '@/data/types';
 import type { Observer } from '@/domain/observe';
-import type { Point2D } from '@/domain/project';
+import type { Point2D, ProjectionInsets } from '@/domain/project';
 import type { ConstellationSighting } from '@/domain/tonight';
 import { constellations } from '@/data/constellations';
 import { stars, starsById } from '@/data/stars';
 import { equatorialToHorizontal } from '@/domain/observe';
-import { createProjectionFrame, projectHorizontal } from '@/domain/project';
-import {
-
-  listTonight,
-  sightingForConstellation,
-} from '@/domain/tonight';
+import { createProjectionFrame, EMPTY_INSETS, projectHorizontal } from '@/domain/project';
+import { listTonight, sightingForConstellation } from '@/domain/tonight';
 
 export interface ProjectedStar {
   star: Star;
@@ -37,8 +33,9 @@ export function buildSkyModel(
   date: Date,
   width: number,
   height: number,
+  insets: ProjectionInsets = EMPTY_INSETS,
 ): SkyModel {
-  const frame = createProjectionFrame(width, height);
+  const frame = createProjectionFrame(width, height, insets);
   const projectedStars: ProjectedStar[] = [];
   const pointsByStarId = new Map<string, Point2D>();
 
@@ -118,7 +115,9 @@ export function searchCatalog(query: string): Array<{ type: 'constellation' | 's
       return {
         type: 'constellation' as const,
         id: constellation.id,
-        name: matchedAlias ? `${constellation.name} (${matchedAlias})` : constellation.name,
+        name: matchedAlias
+          ? `${constellation.name} (${matchedAlias})`
+          : constellation.name,
       };
     });
 

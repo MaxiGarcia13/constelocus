@@ -34,7 +34,12 @@ export const constellations: Constellation[] = [
     mythology:
       'The Hunter strides the equator with a three-star belt — Las Tres Marías (Mintaka, Alnilam, Alnitak) in Spanish folk sky lore. Rigel and Betelgeuse mark his foot and shoulder.',
     brightestStarId: 'bet-ori',
-    aliases: ['Las Tres Marías', 'Tres Marías', "Orion's Belt", 'El Cinturón de Orión'],
+    aliases: [
+      'Las Tres Marías',
+      'Tres Marías',
+      'Orion\'s Belt',
+      'El Cinturón de Orión',
+    ],
     memberStarIds: [
       'alp-ori',
       'bet-ori',
@@ -250,7 +255,12 @@ export const constellations: Constellation[] = [
     mythology:
       'The Southern Cross (Crux del Sur) — the smallest constellation, but a southern-sky landmark on flags from Australia to Brazil. Follow its long axis to find the south celestial pole.',
     brightestStarId: 'alp-cru',
-    memberStarIds: ['alp-cru', 'bet-cru', 'gam-cru', 'del-cru'],
+    memberStarIds: [
+      'alp-cru',
+      'bet-cru',
+      'gam-cru',
+      'del-cru',
+    ],
     lines: [
       ['gam-cru', 'alp-cru'],
       ['bet-cru', 'del-cru'],
@@ -259,7 +269,6 @@ export const constellations: Constellation[] = [
     ],
   },
 ];
-
 
 export const constellationsById = Object.fromEntries(
   constellations.map((constellation) => [constellation.id, constellation]),

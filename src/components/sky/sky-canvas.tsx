@@ -1,6 +1,7 @@
 import type { Observer } from '@/domain/observe';
 import { useEffect, useRef } from 'react';
 import { drawSky } from '@/components/sky/draw-sky';
+import { skyInsetsForViewport } from '@/domain/project';
 import { buildSkyModel } from '@/domain/sky-model';
 
 interface SkyCanvasProps {
@@ -18,11 +19,6 @@ export function SkyCanvas({ observer, date, selectedConstellationId }: SkyCanvas
       return;
     }
 
-    const ctx = canvas.getContext('2d');
-    if (!ctx) {
-      return;
-    }
-
     function paint() {
       const node = canvasRef.current;
       const context = node?.getContext('2d');
@@ -36,7 +32,8 @@ export function SkyCanvas({ observer, date, selectedConstellationId }: SkyCanvas
       node.height = Math.max(1, Math.floor(rect.height * dpr));
       context.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const model = buildSkyModel(observer, date, rect.width, rect.height);
+      const insets = skyInsetsForViewport(rect.width, rect.height);
+      const model = buildSkyModel(observer, date, rect.width, rect.height, insets);
       drawSky(context, {
         model,
         selectedConstellationId,
@@ -48,9 +45,13 @@ export function SkyCanvas({ observer, date, selectedConstellationId }: SkyCanvas
     }
 
     paint();
-    const observerResize = new ResizeObserver(paint);
-    observerResize.observe(canvas);
-    return () => observerResize.disconnect();
+    const resizeObserver = new ResizeObserver(paint);
+    resizeObserver.observe(canvas);
+    window.addEventListener('orientationchange', paint);
+    return () => {
+      resizeObserver.disconnect();
+      window.removeEventListener('orientationchange', paint);
+    };
   }, [observer, date, selectedConstellationId]);
 
   return <canvas ref={canvasRef} className="absolute inset-0 size-full" aria-label="Night sky map" />;

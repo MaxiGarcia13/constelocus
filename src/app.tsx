@@ -1,47 +1,79 @@
-import { useEffect, useMemo, useState } from 'react'
-import { LocationPanel } from '@/components/controls/location-panel'
-import { TimeScrubber } from '@/components/controls/time-scrubber'
-import { DetailPanel } from '@/components/discovery/detail-panel'
-import { SearchBar } from '@/components/discovery/search-bar'
-import { TonightList } from '@/components/discovery/tonight-list'
-import { SkyCanvas } from '@/components/sky/sky-canvas'
+import { useEffect, useMemo, useState } from 'react';
+import { TimeScrubber } from '@/components/controls/time-scrubber';
+import { ExplorePanels } from '@/components/layout/explore-panels';
+import { MobileSheet } from '@/components/layout/mobile-sheet';
+import { SkyCanvas } from '@/components/sky/sky-canvas';
+import { GlassPanel } from '@/components/ui/glass-panel';
 import {
   constellationIdForStar,
   getConstellationSighting,
   listTonightModel,
-} from '@/domain/app-selectors'
-import { useObserver } from '@/hooks/use-observer'
-import { useSkyTime } from '@/hooks/use-sky-time'
+} from '@/domain/app-selectors';
+import { useObserver } from '@/hooks/use-observer';
+import { useSkyTime } from '@/hooks/use-sky-time';
 
 export function App() {
-  const { observer, label, geoError, setManual } = useObserver()
-  const { date, offsetMinutes, setOffsetMinutes, resetToNow, jumpToDate, isNow } = useSkyTime()
-  const [selectedConstellationId, setSelectedConstellationId] = useState<string | null>(null)
-  const [hasUserSelected, setHasUserSelected] = useState(false)
+  const { observer, label, geoError, setManual } = useObserver();
+  const { date, offsetMinutes, setOffsetMinutes, resetToNow, jumpToDate, isNow } = useSkyTime();
+  const [selectedConstellationId, setSelectedConstellationId] = useState<string | null>(null);
+  const [hasUserSelected, setHasUserSelected] = useState(false);
+  const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
 
-  const tonight = useMemo(() => listTonightModel(observer, date), [observer, date])
+  const tonight = useMemo(() => listTonightModel(observer, date), [observer, date]);
 
   useEffect(() => {
     if (hasUserSelected) {
-      return
+      return;
     }
-    setSelectedConstellationId(tonight[0]?.constellation.id ?? null)
-  }, [tonight, hasUserSelected])
+    setSelectedConstellationId(tonight[0]?.constellation.id ?? null);
+  }, [tonight, hasUserSelected]);
 
   const selectedSighting = useMemo(() => {
     if (!selectedConstellationId) {
-      return null
+      return null;
     }
-    return getConstellationSighting(selectedConstellationId, observer, date)
-  }, [selectedConstellationId, observer, date])
+    return getConstellationSighting(selectedConstellationId, observer, date);
+  }, [selectedConstellationId, observer, date]);
 
-  function selectConstellation(id: string) {
-    setHasUserSelected(true)
-    setSelectedConstellationId(id)
+  function selectConstellation(id: string, revealSky = false) {
+    setHasUserSelected(true);
+    setSelectedConstellationId(id);
+    if (revealSky) {
+      setMobileSheetOpen(false);
+    }
   }
 
+  function selectStar(starId: string) {
+    const constellationId = constellationIdForStar(starId);
+    if (constellationId) {
+      selectConstellation(constellationId, true);
+    }
+  }
+
+  function jumpToBestTime(peakAt: Date) {
+    jumpToDate(peakAt);
+    setMobileSheetOpen(false);
+  }
+
+  const exploreProps = {
+    label,
+    geoError,
+    onSelectLocation: setManual,
+    tonight,
+    selectedId: selectedConstellationId,
+    selectedSighting,
+    onSelectConstellation: (id: string) => selectConstellation(id, true),
+    onSelectStar: selectStar,
+    onJumpToBestTime: jumpToBestTime,
+    date,
+    offsetMinutes,
+    isNow,
+    onOffsetChange: setOffsetMinutes,
+    onResetTime: resetToNow,
+  };
+
   return (
-    <div className="relative h-full min-h-screen overflow-hidden bg-sky text-fog">
+    <div className="relative h-dvh overflow-hidden bg-sky text-fog">
       <SkyCanvas
         observer={observer}
         date={date}
@@ -50,38 +82,35 @@ export function App() {
 
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_40%,rgb(5_5_8/0.55)_100%)]" />
 
-      <header className="pointer-events-none absolute inset-x-0 top-0 z-10 p-4 md:p-8 md:pr-[28rem]">
-        <div className="pointer-events-auto max-w-md">
-          <p className="font-display text-4xl text-amber md:text-5xl">Constelocus</p>
-          <p className="mt-2 text-sm text-fog-dim">
-            Recognize the sky above you — shapes, directions, and tonight’s brightest figures.
-          </p>
+      <header className="pointer-events-none absolute inset-x-0 top-0 z-10 p-4 pt-[max(0.75rem,env(safe-area-inset-top))] md:p-8 md:pr-112">
+        <div className="pointer-events-auto flex items-start justify-between gap-4 md:block md:max-w-md">
+          <div className="min-w-0">
+            <p className="font-display text-2xl text-amber sm:text-3xl md:text-5xl">Constelocus</p>
+            <p className="mt-2 hidden max-w-sm text-sm text-fog-dim md:block">
+              Recognize the sky above you — shapes, directions, and tonight’s brightest figures.
+            </p>
+          </div>
+          <button
+            type="button"
+            className="max-w-[42%] shrink-0 lg:hidden"
+            onClick={() => setMobileSheetOpen(true)}
+          >
+            <GlassPanel className="px-4 py-2 text-left">
+              <p className="text-xs tracking-wide text-fog-dim uppercase">Location</p>
+              <p className="truncate text-sm text-fog">{label}</p>
+            </GlassPanel>
+          </button>
         </div>
       </header>
 
-      <aside className="pointer-events-none absolute inset-y-0 right-0 z-10 flex w-full max-w-md flex-col p-4 pb-40 md:p-8 md:pb-8">
+      <aside className="pointer-events-none absolute inset-y-0 right-0 z-10 hidden w-full max-w-md flex-col p-8 lg:flex">
         <div className="pointer-events-auto flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain">
-          <LocationPanel label={label} geoError={geoError} onSelect={setManual} />
-          <SearchBar
-            onSelectConstellation={selectConstellation}
-            onSelectStar={(starId) => {
-              const constellationId = constellationIdForStar(starId)
-              if (constellationId) {
-                selectConstellation(constellationId)
-              }
-            }}
-          />
-          <TonightList
-            items={tonight}
-            selectedId={selectedConstellationId}
-            onSelect={selectConstellation}
-          />
-          <DetailPanel sighting={selectedSighting} onJumpToBestTime={jumpToDate} />
+          <ExplorePanels {...exploreProps} showTimeScrubber={false} />
         </div>
       </aside>
 
-      <footer className="pointer-events-none absolute inset-x-0 bottom-0 z-10 p-4 md:right-auto md:bottom-0 md:left-0 md:max-w-md md:p-8">
-        <div className="pointer-events-auto md:max-w-sm">
+      <footer className="pointer-events-none absolute bottom-0 left-0 z-10 hidden p-8 lg:block lg:max-w-md">
+        <div className="pointer-events-auto max-w-sm">
           <TimeScrubber
             date={date}
             offsetMinutes={offsetMinutes}
@@ -91,6 +120,14 @@ export function App() {
           />
         </div>
       </footer>
+
+      <MobileSheet
+        open={mobileSheetOpen}
+        onOpenChange={setMobileSheetOpen}
+        sighting={selectedSighting}
+      >
+        <ExplorePanels {...exploreProps} />
+      </MobileSheet>
     </div>
-  )
+  );
 }

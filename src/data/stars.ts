@@ -377,5 +377,4 @@ export const stars: Star[] = [
   },
 ];
 
-
 export const starsById = Object.fromEntries(stars.map((star) => [star.id, star]));

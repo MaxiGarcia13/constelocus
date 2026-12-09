@@ -4,6 +4,7 @@ import {
   isNearCenter,
   isNearRim,
   projectHorizontal,
+  skyInsetsForViewport,
 } from '@/domain/project';
 
 describe('projectHorizontal', () => {
@@ -23,5 +24,39 @@ describe('projectHorizontal', () => {
 
   it('returns null below the horizon', () => {
     expect(projectHorizontal({ altitudeDegrees: -1, azimuthDegrees: 0 }, frame)).toBeNull();
+  });
+});
+
+describe('createProjectionFrame insets', () => {
+  it('keeps the horizon circle inside the padded content box', () => {
+    const insets = {
+      top: 80,
+      right: 400,
+      bottom: 160,
+      left: 24,
+    };
+    const frame = createProjectionFrame(1200, 800, insets);
+    expect(frame.centerY - frame.radius).toBeGreaterThanOrEqual(insets.top);
+    expect(frame.centerY + frame.radius).toBeLessThanOrEqual(800 - insets.bottom);
+    expect(frame.centerX + frame.radius).toBeLessThanOrEqual(1200 - insets.right);
+  });
+});
+
+describe('skyInsetsForViewport', () => {
+  it('uses a bottom inset on narrow screens for the mobile sheet', () => {
+    const insets = skyInsetsForViewport(390, 844);
+    expect(insets.bottom).toBeGreaterThan(120);
+    expect(insets.right).toBeLessThan(40);
+  });
+
+  it('reserves the desktop sidebar on wide screens', () => {
+    const insets = skyInsetsForViewport(1280, 800);
+    expect(insets.right).toBeGreaterThan(250);
+  });
+
+  it('keeps tablet widths on the mobile inset path', () => {
+    const insets = skyInsetsForViewport(834, 1112);
+    expect(insets.right).toBeLessThan(40);
+    expect(insets.bottom).toBeGreaterThan(120);
   });
 });
