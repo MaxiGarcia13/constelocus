@@ -1,5 +1,7 @@
+import type { SearchBoxOption } from '@/components/ui/search-box';
 import { useMemo, useState } from 'react';
-import { GlassPanel } from '@/components/ui/glass-panel';
+import { SearchBox } from '@/components/ui/search-box';
+import { constellations } from '@/data/constellations';
 import { searchCatalog } from '@/domain/sky-model';
 
 interface SearchBarProps {
@@ -7,46 +9,53 @@ interface SearchBarProps {
   onSelectStar: (starId: string) => void;
 }
 
+function optionId(type: 'constellation' | 'star', id: string): string {
+  return `${type}:${id}`;
+}
+
 export function SearchBar({ onSelectConstellation, onSelectStar }: SearchBarProps) {
   const [query, setQuery] = useState('');
-  const results = useMemo(() => searchCatalog(query), [query]);
+  const options = useMemo(() => browseOrSearch(query), [query]);
+
+  function selectResult(value: string) {
+    const separator = value.indexOf(':');
+    const type = value.slice(0, separator);
+    const id = value.slice(separator + 1);
+    if (type === 'star') {
+      onSelectStar(id);
+      return;
+    }
+    onSelectConstellation(id);
+  }
 
   return (
-    <GlassPanel className="p-4">
-      <label className="block">
-        <span className="text-xs tracking-wide text-fog-dim uppercase">Search</span>
-        <input
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder="Orion, Vega, Cassiopeia…"
-          className="mt-2 w-full rounded-xl border border-glass-border bg-transparent px-4 py-2 text-sm text-fog outline-none placeholder:text-fog-dim focus:border-amber/40"
-        />
-      </label>
-      {results.length > 0
-        ? (
-            <ul className="mt-2 flex flex-col gap-2">
-              {results.map((result) => (
-                <li key={`${result.type}-${result.id}`}>
-                  <button
-                    type="button"
-                    className="w-full rounded-xl px-4 py-2 text-left text-sm text-fog transition hover:bg-white/5"
-                    onClick={() => {
-                      if (result.type === 'constellation') {
-                        onSelectConstellation(result.id);
-                      } else {
-                        onSelectStar(result.id);
-                      }
-                      setQuery('');
-                    }}
-                  >
-                    <span className="text-fog">{result.name}</span>
-                    <span className="ml-2 text-xs text-fog-dim">{result.type}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )
-        : null}
-    </GlassPanel>
+    <SearchBox
+      label="Search"
+      placeholder="Orion, Vega, Cassiopeia…"
+      query={query}
+      onQueryChange={setQuery}
+      options={options}
+      emptyMessage="No matches"
+      onSelect={selectResult}
+    />
   );
+}
+
+function browseOrSearch(query: string): SearchBoxOption[] {
+  if (!query.trim()) {
+    return [...constellations]
+      .sort((left, right) => left.name.localeCompare(right.name))
+      .map((constellation) => ({
+        id: optionId('constellation', constellation.id),
+        label: constellation.name,
+      }));
+  }
+
+  return searchCatalog(query).map((result) => ({
+    id: optionId(result.type, result.id),
+    label: result.name,
+    detail: result.type === 'star'
+      ? 'Star'
+      : 'Constellation',
+  }));
 }
