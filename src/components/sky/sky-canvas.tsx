@@ -3,12 +3,15 @@ import { drawSky } from '@/components/sky/draw-sky'
 import type { Observer } from '@/domain/observe'
 import { EMPTY_INSETS } from '@/domain/project'
 import { buildSkyModel } from '@/domain/sky-model'
+import { clampSkyPan } from '@/lib/sky-zoom'
 
 export type SkyMapDisplayOptions = {
   showLines: boolean
   showLabels: boolean
   showAltGrid: boolean
   zoom: number
+  panX: number
+  panY: number
 }
 
 type SkyCanvasProps = {
@@ -55,18 +58,7 @@ function paintSky(
 
   const headingValue = headingDegrees ?? 0
   const model = buildSkyModel(observer, date, rect.width, rect.height, EMPTY_INSETS, headingValue)
-  const scale = display.zoom
-  model.frame.radius *= scale
-  for (const star of model.projectedStars) {
-    star.point.x = model.frame.centerX + (star.point.x - model.frame.centerX) * scale
-    star.point.y = model.frame.centerY + (star.point.y - model.frame.centerY) * scale
-  }
-  for (const segment of model.lines) {
-    segment.from.x = model.frame.centerX + (segment.from.x - model.frame.centerX) * scale
-    segment.from.y = model.frame.centerY + (segment.from.y - model.frame.centerY) * scale
-    segment.to.x = model.frame.centerX + (segment.to.x - model.frame.centerX) * scale
-    segment.to.y = model.frame.centerY + (segment.to.y - model.frame.centerY) * scale
-  }
+  const pan = clampSkyPan(display.panX, display.panY, display.zoom, model.frame.radius)
 
   drawSky(context, {
     model,
@@ -76,6 +68,11 @@ function paintSky(
     showLines: display.showLines,
     showLabels: display.showLabels,
     showAltGrid: display.showAltGrid,
+    camera: {
+      zoom: display.zoom,
+      panX: pan.panX,
+      panY: pan.panY,
+    },
   })
 }
 

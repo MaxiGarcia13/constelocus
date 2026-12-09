@@ -21,6 +21,8 @@ const DEFAULT_DISPLAY: SkyMapDisplayOptions = {
   showLabels: true,
   showAltGrid: false,
   zoom: 1,
+  panX: 0,
+  panY: 0,
 }
 
 export function App() {

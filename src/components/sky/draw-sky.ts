@@ -2,6 +2,7 @@ import { constellationsById } from '@/data/constellations'
 import { DEG_TO_RAD } from '@/domain/angles'
 import { screenAzimuth } from '@/domain/heading'
 import type { SkyModel } from '@/domain/sky-model'
+import { mapSkyPoint, type SkyCamera } from '@/lib/sky-zoom'
 
 const CARDINALS: Array<{ label: string; azimuth: number }> = [
   { label: 'N', azimuth: 0 },
@@ -23,10 +24,11 @@ export type DrawSkyOptions = {
   showLines?: boolean
   showLabels?: boolean
   showAltGrid?: boolean
+  camera?: SkyCamera
 }
 
-function starRadius(magnitude: number): number {
-  return Math.max(0.8, 3.6 - magnitude * 0.55)
+function starRadius(magnitude: number, zoom: number): number {
+  return Math.max(0.8, 3.6 - magnitude * 0.55) * Math.sqrt(zoom)
 }
 
 export function drawSky(
@@ -42,6 +44,7 @@ export function drawSky(
     showLines = true,
     showLabels = true,
     showAltGrid = false,
+    camera = { zoom: 1, panX: 0, panY: 0 },
   }: DrawSkyOptions,
 ): void {
   const { frame, projectedStars, lines } = model
@@ -67,11 +70,10 @@ export function drawSky(
   ctx.fillStyle = gradient
   ctx.fillRect(0, 0, frame.width, frame.height)
 
+  ctx.save()
   ctx.beginPath()
   ctx.arc(frame.centerX, frame.centerY, frame.radius, 0, Math.PI * 2)
-  ctx.strokeStyle = 'rgba(87, 66, 61, 0.9)'
-  ctx.lineWidth = 1
-  ctx.stroke()
+  ctx.clip()
 
   if (showAltGrid) {
     for (const altitude of ALT_GRID_DEGREES) {
@@ -81,31 +83,27 @@ export function drawSky(
         continue
       }
       ctx.beginPath()
-      ctx.arc(frame.centerX, frame.centerY, r, 0, Math.PI * 2)
+      ctx.arc(
+        frame.centerX + camera.panX,
+        frame.centerY + camera.panY,
+        r * camera.zoom,
+        0,
+        Math.PI * 2,
+      )
       ctx.strokeStyle = 'rgba(166, 139, 133, 0.28)'
       ctx.lineWidth = 1
       ctx.stroke()
     }
   }
 
-  for (const { label, azimuth } of CARDINALS) {
-    const rad = screenAzimuth(azimuth, headingDegrees) * DEG_TO_RAD
-    const labelRadius = Math.max(0, frame.radius - 16)
-    const x = frame.centerX + Math.sin(rad) * labelRadius
-    const y = frame.centerY - Math.cos(rad) * labelRadius
-    ctx.fillStyle = accent
-    ctx.font = '600 12px "Mona Sans", sans-serif'
-    ctx.textAlign = 'center'
-    ctx.textBaseline = 'middle'
-    ctx.fillText(label, x, y)
-  }
-
   if (showLines) {
     for (const segment of lines) {
+      const from = mapSkyPoint(segment.from.x, segment.from.y, frame.centerX, frame.centerY, camera)
+      const to = mapSkyPoint(segment.to.x, segment.to.y, frame.centerX, frame.centerY, camera)
       const selected = segment.constellationId === selectedConstellationId
       ctx.beginPath()
-      ctx.moveTo(segment.from.x, segment.from.y)
-      ctx.lineTo(segment.to.x, segment.to.y)
+      ctx.moveTo(from.x, from.y)
+      ctx.lineTo(to.x, to.y)
       ctx.strokeStyle = selected ? highlight : line
       ctx.lineWidth = selected ? 2 : 1
       ctx.stroke()
@@ -113,15 +111,19 @@ export function drawSky(
   }
 
   const labeledStars = new Set<string>()
+  const mappedSelected: Array<{ x: number; y: number }> = []
   for (const item of projectedStars) {
     const selected = selectedMembers.has(item.star.id)
-    const radius = starRadius(item.star.magnitude) * (selected ? 1.35 : 1)
+    const point = mapSkyPoint(item.point.x, item.point.y, frame.centerX, frame.centerY, camera)
+    if (selected) {
+      mappedSelected.push(point)
+    }
+    const radius = starRadius(item.star.magnitude, camera.zoom) * (selected ? 1.35 : 1)
     ctx.beginPath()
-    ctx.arc(item.point.x, item.point.y, radius, 0, Math.PI * 2)
+    ctx.arc(point.x, point.y, radius, 0, Math.PI * 2)
     ctx.fillStyle = selected ? highlight : fog
     ctx.fill()
 
-    // Skip member star names when a constellation title is shown — they collide.
     const shouldLabel
       = showLabels
         && !selected
@@ -134,23 +136,40 @@ export function drawSky(
       ctx.font = '500 11px Commissioner, sans-serif'
       ctx.textAlign = 'left'
       ctx.textBaseline = 'bottom'
-      ctx.fillText(item.star.name, item.point.x + 6, item.point.y - 4)
+      ctx.fillText(item.star.name, point.x + 6, point.y - 4)
     }
   }
 
-  if (showLabels && selectedConstellationId) {
-    const selectedStars = projectedStars.filter((item) => selectedMembers.has(item.star.id))
-    if (selectedStars.length > 0) {
-      const xs = selectedStars.map((item) => item.point.x)
-      const ys = selectedStars.map((item) => item.point.y)
-      const cx = (Math.min(...xs) + Math.max(...xs)) / 2
-      const top = Math.min(...ys)
-      const name = constellationsById[selectedConstellationId]?.name ?? selectedConstellationId
-      ctx.fillStyle = highlight
-      ctx.font = '600 14px "Mona Sans", sans-serif'
-      ctx.textAlign = 'center'
-      ctx.textBaseline = 'bottom'
-      ctx.fillText(name, cx, top - 10)
-    }
+  if (showLabels && selectedConstellationId && mappedSelected.length > 0) {
+    const xs = mappedSelected.map((point) => point.x)
+    const ys = mappedSelected.map((point) => point.y)
+    const cx = (Math.min(...xs) + Math.max(...xs)) / 2
+    const top = Math.min(...ys)
+    const name = constellationsById[selectedConstellationId]?.name ?? selectedConstellationId
+    ctx.fillStyle = highlight
+    ctx.font = '600 14px "Mona Sans", sans-serif'
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'bottom'
+    ctx.fillText(name, cx, top - 10)
+  }
+
+  ctx.restore()
+
+  ctx.beginPath()
+  ctx.arc(frame.centerX, frame.centerY, frame.radius, 0, Math.PI * 2)
+  ctx.strokeStyle = 'rgba(87, 66, 61, 0.9)'
+  ctx.lineWidth = 1
+  ctx.stroke()
+
+  for (const { label, azimuth } of CARDINALS) {
+    const rad = screenAzimuth(azimuth, headingDegrees) * DEG_TO_RAD
+    const labelRadius = Math.max(0, frame.radius - 16)
+    const x = frame.centerX + Math.sin(rad) * labelRadius
+    const y = frame.centerY - Math.cos(rad) * labelRadius
+    ctx.fillStyle = accent
+    ctx.font = '600 12px "Mona Sans", sans-serif'
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.fillText(label, x, y)
   }
 }

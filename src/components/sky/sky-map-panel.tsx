@@ -2,6 +2,8 @@ import type { ReactNode } from 'react'
 import { useEffect, useRef, useState } from 'react'
 import { SkyCanvas, type SkyMapDisplayOptions } from '@/components/sky/sky-canvas'
 import { SurfacePanel } from '@/components/ui/surface-panel'
+import { useSkyCameraGestures } from '@/hooks/use-sky-camera-gestures'
+import { clampSkyZoom, stepSkyZoom } from '@/lib/sky-zoom'
 import { cn } from '@/lib/cn'
 import type { Observer } from '@/domain/observe'
 
@@ -15,6 +17,8 @@ type SkyMapPanelProps = {
   onDisplayChange: (next: SkyMapDisplayOptions) => void
   dock?: ReactNode
 }
+
+const CARDINAL_EDGE_PAD = 20
 
 function MapToggle({
   label,
@@ -54,6 +58,25 @@ export function SkyMapPanel({
 }: SkyMapPanelProps) {
   const [layersOpen, setLayersOpen] = useState(false)
   const layersRef = useRef<HTMLDivElement>(null)
+  const previewRef = useRef<HTMLDivElement>(null)
+  const displayRef = useRef(display)
+  const horizonRadiusRef = useRef(100)
+  displayRef.current = display
+
+  useEffect(() => {
+    const node = previewRef.current
+    if (!node) {
+      return
+    }
+    function updateRadius() {
+      const rect = node!.getBoundingClientRect()
+      horizonRadiusRef.current = Math.max(36, Math.min(rect.width, rect.height) / 2 - CARDINAL_EDGE_PAD)
+    }
+    updateRadius()
+    const observer = new ResizeObserver(updateRadius)
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [])
 
   useEffect(() => {
     if (!layersOpen) {
@@ -69,8 +92,36 @@ export function SkyMapPanel({
   }, [layersOpen])
 
   function patch(partial: Partial<SkyMapDisplayOptions>) {
-    onDisplayChange({ ...display, ...partial })
+    onDisplayChange({ ...displayRef.current, ...partial })
   }
+
+  function setCamera(camera: { zoom: number; panX: number; panY: number }) {
+    patch(camera)
+  }
+
+  function setZoom(zoom: number) {
+    const nextZoom = clampSkyZoom(zoom)
+    patch({
+      zoom: nextZoom,
+      panX: nextZoom <= 1 ? 0 : displayRef.current.panX,
+      panY: nextZoom <= 1 ? 0 : displayRef.current.panY,
+    })
+  }
+
+  function resetCamera() {
+    patch({ zoom: 1, panX: 0, panY: 0 })
+  }
+
+  useSkyCameraGestures({
+    targetRef: previewRef,
+    camera: {
+      zoom: display.zoom,
+      panX: display.panX,
+      panY: display.panY,
+    },
+    horizonRadiusRef,
+    onCameraChange: setCamera,
+  })
 
   const zoomControls = (
     <div className="flex items-center gap-1">
@@ -78,7 +129,7 @@ export function SkyMapPanel({
         type="button"
         aria-label="Zoom out"
         className="flex size-8 items-center justify-center rounded-full bg-surface-dim/70 text-on-surface backdrop-blur-sm hover:text-primary"
-        onClick={() => patch({ zoom: Math.max(0.7, Number((display.zoom - 0.1).toFixed(1))) })}
+        onClick={() => setZoom(stepSkyZoom(display.zoom, -1))}
       >
         <span className="material-symbols-outlined text-base" aria-hidden>remove</span>
       </button>
@@ -86,7 +137,7 @@ export function SkyMapPanel({
         type="button"
         aria-label="Zoom in"
         className="flex size-8 items-center justify-center rounded-full bg-surface-dim/70 text-on-surface backdrop-blur-sm hover:text-primary"
-        onClick={() => patch({ zoom: Math.min(1.8, Number((display.zoom + 0.1).toFixed(1))) })}
+        onClick={() => setZoom(stepSkyZoom(display.zoom, 1))}
       >
         <span className="material-symbols-outlined text-base" aria-hidden>add</span>
       </button>
@@ -137,9 +188,9 @@ export function SkyMapPanel({
             </span>
             <button
               type="button"
-              aria-label="Reset zoom"
+              aria-label="Reset view"
               className="rounded px-2 py-1 text-xs font-semibold text-on-surface-variant hover:text-primary"
-              onClick={() => patch({ zoom: 1 })}
+              onClick={resetCamera}
             >
               Reset
             </button>
@@ -147,7 +198,10 @@ export function SkyMapPanel({
         </div>
       </div>
 
-      <div className="relative mx-auto min-h-0 w-full max-w-full flex-1 touch-none overflow-hidden bg-surface-dim lg:rounded-md">
+      <div
+        ref={previewRef}
+        className="relative mx-auto min-h-0 w-full max-w-full flex-1 touch-none overflow-hidden bg-surface-dim lg:rounded-md"
+      >
         <SkyCanvas
           observer={observer}
           date={date}
@@ -156,7 +210,7 @@ export function SkyMapPanel({
           display={display}
         />
 
-        <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-2 lg:hidden">
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-start justify-between gap-2 p-2 lg:hidden">
           <p className="pointer-events-none rounded-full bg-surface-dim/70 px-2 py-1 font-mono text-xs tabular-nums text-on-surface-variant backdrop-blur-sm">
             {visibleCount}
             {' '}
@@ -191,6 +245,13 @@ export function SkyMapPanel({
                         active={display.showAltGrid}
                         onClick={() => patch({ showAltGrid: !display.showAltGrid })}
                       />
+                      <button
+                        type="button"
+                        className="rounded px-2 py-1 text-xs font-semibold text-on-surface-variant hover:text-primary"
+                        onClick={resetCamera}
+                      >
+                        Reset view
+                      </button>
                     </div>
                   )
                 : null}
@@ -203,7 +264,7 @@ export function SkyMapPanel({
       </div>
 
       <p className="hidden shrink-0 border-t border-outline-variant pt-2 text-xs text-on-surface-variant lg:block">
-        Center is directly overhead (90° Zenith). Outer ring is your horizon (0°). Select a constellation from the list to highlight it.
+        Center is directly overhead (90° Zenith). Outer ring is your horizon (0°). Scroll or pinch to zoom; drag to pan when zoomed in.
       </p>
     </SurfacePanel>
   )
