@@ -1,9 +1,9 @@
 {
   "name": "constelocus",
   "version": "0.0.0",
-  "description": "",
+  "description": "Location-aware night sky map showing constellation shapes and where to look in real time.",
   "keywords": [],
-  "author": "",
+  "author": "Maximiliano Garcia Mortigliengo",
   "license": "ISC",
   "devEngines": {
     "packageManager": {
