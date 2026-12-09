@@ -1,37 +1,39 @@
 import { describe, expect, it } from 'vitest';
 import {
-  cardinalFromAzimuth,
-  elevationPhrase,
-  visibilityLabel,
-  whereToLook,
+  cardinalKeyFromAzimuth,
+  elevationKey,
+  visibilityLabelKey,
+  whereToLookSpec,
 } from '@/domain/directions';
 
 describe('directions', () => {
-  it('maps azimuth buckets to cardinals', () => {
-    expect(cardinalFromAzimuth(0)).toBe('North');
-    expect(cardinalFromAzimuth(90)).toBe('East');
-    expect(cardinalFromAzimuth(180)).toBe('South');
-    expect(cardinalFromAzimuth(270)).toBe('West');
-    expect(cardinalFromAzimuth(45)).toBe('Northeast');
+  it('maps azimuth buckets to cardinal keys', () => {
+    expect(cardinalKeyFromAzimuth(0)).toBe('north');
+    expect(cardinalKeyFromAzimuth(90)).toBe('east');
+    expect(cardinalKeyFromAzimuth(180)).toBe('south');
+    expect(cardinalKeyFromAzimuth(270)).toBe('west');
+    expect(cardinalKeyFromAzimuth(45)).toBe('northeast');
   });
 
-  it('builds plain-language where-to-look copy', () => {
-    expect(whereToLook({ altitudeDegrees: 45, azimuthDegrees: 135 })).toBe(
-      'Look Southeast, about halfway up the sky',
-    );
-    expect(whereToLook({ altitudeDegrees: -5, azimuthDegrees: 90 })).toBe(
-      'Currently below the horizon from your location',
-    );
+  it('builds where-to-look specs', () => {
+    expect(whereToLookSpec({ altitudeDegrees: 45, azimuthDegrees: 135 })).toEqual({
+      kind: 'look',
+      cardinal: 'southeast',
+      elevation: 'halfway',
+    });
+    expect(whereToLookSpec({ altitudeDegrees: -5, azimuthDegrees: 90 })).toEqual({
+      kind: 'below-horizon',
+    });
   });
 
-  it('phrases elevation by altitude bands', () => {
-    expect(elevationPhrase(5)).toBe('near the horizon');
-    expect(elevationPhrase(80)).toBe('nearly overhead');
+  it('maps elevation by altitude bands', () => {
+    expect(elevationKey(5)).toBe('nearHorizon');
+    expect(elevationKey(80)).toBe('overhead');
   });
 
-  it('labels visibility status', () => {
-    expect(visibilityLabel('visible')).toBe('Visible now');
-    expect(visibilityLabel('rising-soon')).toBe('Rising soon');
-    expect(visibilityLabel('below-horizon')).toBe('Below the horizon');
+  it('maps visibility status keys', () => {
+    expect(visibilityLabelKey('visible')).toBe('visible');
+    expect(visibilityLabelKey('rising-soon')).toBe('risingSoon');
+    expect(visibilityLabelKey('below-horizon')).toBe('belowHorizon');
   });
 });

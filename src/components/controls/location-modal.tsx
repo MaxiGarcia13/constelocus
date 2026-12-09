@@ -1,71 +1,84 @@
-import { useEffect, useId, useMemo, useState } from 'react'
-import { locationPresets } from '@/data/location-presets'
-import type { Observer } from '@/domain/observe'
-import { cn } from '@/lib/cn'
+import type { Observer } from '@/domain/observe';
+import type { GeoErrorCode, LocationSource } from '@/hooks/use-observer';
+import { useEffect, useId, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { locationPresets } from '@/data/location-presets';
+import { useLocationLabel } from '@/hooks/use-location-label';
+import { cn } from '@/lib/cn';
 
-type LocationModalProps = {
-  open: boolean
-  onClose: () => void
-  label: string
-  geoError: string | null
-  onSelect: (observer: Observer, label: string) => void
-  onDetectLocation: () => void
+interface LocationModalProps {
+  open: boolean;
+  onClose: () => void;
+  label: string;
+  source: LocationSource;
+  geoError: GeoErrorCode | null;
+  onSelect: (observer: Observer, label: string) => void;
+  onDetectLocation: () => void;
 }
 
 function normalize(value: string): string {
-  return value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+  return value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 }
 
 export function LocationModal({
   open,
   onClose,
   label,
+  source,
   geoError,
   onSelect,
   onDetectLocation,
 }: LocationModalProps) {
-  const titleId = useId()
-  const [query, setQuery] = useState('')
-  const [latitude, setLatitude] = useState('')
-  const [longitude, setLongitude] = useState('')
-  const [coordError, setCoordError] = useState<string | null>(null)
+  const { t } = useTranslation();
+  const locationLabel = useLocationLabel(source, label);
+  const titleId = useId();
+  const [query, setQuery] = useState('');
+  const [latitude, setLatitude] = useState('');
+  const [longitude, setLongitude] = useState('');
+  const [coordError, setCoordError] = useState(false);
 
   useEffect(() => {
     if (!open) {
-      return
+      return;
     }
-    setQuery('')
-    setCoordError(null)
+    setQuery('');
+    setCoordError(false);
     function onKey(event: KeyboardEvent) {
       if (event.key === 'Escape') {
-        onClose()
+        onClose();
       }
     }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [open, onClose])
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
 
   const presets = useMemo(() => {
-    const normalized = normalize(query.trim())
+    const normalized = normalize(query.trim());
     return locationPresets.filter(
       (preset) => !normalized || normalize(preset.label).includes(normalized),
-    )
-  }, [query])
+    );
+  }, [query]);
 
   if (!open) {
-    return null
+    return null;
   }
 
   function applyCoordinates() {
-    const lat = Number(latitude)
-    const lon = Number(longitude)
+    const lat = Number(latitude);
+    const lon = Number(longitude);
     if (!Number.isFinite(lat) || !Number.isFinite(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) {
-      setCoordError('Enter valid latitude (−90…90) and longitude (−180…180).')
-      return
+      setCoordError(true);
+      return;
     }
-    onSelect({ latitudeDegrees: lat, longitudeDegrees: lon }, `${lat.toFixed(2)}°, ${lon.toFixed(2)}°`)
-    onClose()
+    onSelect({ latitudeDegrees: lat, longitudeDegrees: lon }, `${lat.toFixed(2)}°, ${lon.toFixed(2)}°`);
+    onClose();
   }
+
+  const geoErrorMessage = geoError === 'unsupported'
+    ? t('location.geoUnsupported')
+    : geoError === 'unavailable'
+      ? t('location.geoUnavailable')
+      : null;
 
   return (
     <div
@@ -82,11 +95,11 @@ export function LocationModal({
       >
         <div className="flex items-center justify-between gap-2">
           <h2 id={titleId} className="font-display text-lg font-semibold text-on-surface">
-            Observing Location
+            {t('location.title')}
           </h2>
           <button
             type="button"
-            aria-label="Close"
+            aria-label={t('location.close')}
             className="flex size-8 items-center justify-center rounded-full text-on-surface-variant hover:text-primary"
             onClick={onClose}
           >
@@ -95,34 +108,34 @@ export function LocationModal({
         </div>
 
         <p className="text-sm text-on-surface-variant">
-          Current:
+          {t('location.current')}
           {' '}
-          <span className="text-on-surface">{label}</span>
+          <span className="text-on-surface">{locationLabel}</span>
         </p>
 
         <button
           type="button"
           className="inline-flex items-center justify-center gap-2 rounded bg-secondary-container px-4 py-2 text-sm font-semibold text-on-secondary-container transition hover:bg-surface-container-highest"
           onClick={() => {
-            onDetectLocation()
-            onClose()
+            onDetectLocation();
+            onClose();
           }}
         >
           <span className="material-symbols-outlined" aria-hidden>my_location</span>
-          Detect current location
+          {t('location.detect')}
         </button>
 
-        {geoError
-          ? <p className="text-xs text-error">{geoError}</p>
+        {geoErrorMessage
+          ? <p className="text-xs text-error">{geoErrorMessage}</p>
           : null}
 
         <div className="flex flex-col gap-2">
-          <p className="text-xs font-semibold tracking-wide text-outline uppercase">Quick City Presets</p>
+          <p className="text-xs font-semibold tracking-wide text-outline uppercase">{t('location.presets')}</p>
           <input
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Filter cities…"
+            placeholder={t('location.filterCities')}
             className="rounded-md border border-outline-variant bg-surface-container-low px-4 py-2 text-sm text-on-surface outline-none placeholder:text-outline focus:border-primary"
           />
           <ul className="grid max-h-40 grid-cols-2 gap-2 overflow-y-auto">
@@ -131,14 +144,14 @@ export function LocationModal({
                 <button
                   type="button"
                   className={cn(
-                    'w-full rounded-md border border-outline-variant px-2 py-2 text-left text-sm transition',
+                    'w-full rounded-md border border-outline-variant p-2 text-left text-sm transition',
                     preset.label === label
                       ? 'bg-primary/15 text-primary'
                       : 'bg-surface-container-low text-on-surface hover:bg-surface-container-high',
                   )}
                   onClick={() => {
-                    onSelect(preset.observer, preset.label)
-                    onClose()
+                    onSelect(preset.observer, preset.label);
+                    onClose();
                   }}
                 >
                   {preset.label}
@@ -150,40 +163,40 @@ export function LocationModal({
 
         <div className="flex flex-col gap-2 border-t border-outline-variant pt-4">
           <p className="text-xs font-semibold tracking-wide text-outline uppercase">
-            Or Enter Exact Coordinates
+            {t('location.coordinates')}
           </p>
           <div className="grid grid-cols-2 gap-2">
             <label className="flex flex-col gap-1 text-xs text-on-surface-variant">
-              Latitude (°)
+              {t('location.latitude')}
               <input
                 inputMode="decimal"
                 value={latitude}
                 onChange={(event) => setLatitude(event.target.value)}
-                className="rounded-md border border-outline-variant bg-surface-container-low px-2 py-2 font-mono text-sm text-on-surface outline-none focus:border-primary"
+                className="rounded-md border border-outline-variant bg-surface-container-low p-2 font-mono text-sm text-on-surface outline-none focus:border-primary"
               />
             </label>
             <label className="flex flex-col gap-1 text-xs text-on-surface-variant">
-              Longitude (°)
+              {t('location.longitude')}
               <input
                 inputMode="decimal"
                 value={longitude}
                 onChange={(event) => setLongitude(event.target.value)}
-                className="rounded-md border border-outline-variant bg-surface-container-low px-2 py-2 font-mono text-sm text-on-surface outline-none focus:border-primary"
+                className="rounded-md border border-outline-variant bg-surface-container-low p-2 font-mono text-sm text-on-surface outline-none focus:border-primary"
               />
             </label>
           </div>
           {coordError
-            ? <p className="text-xs text-error">{coordError}</p>
+            ? <p className="text-xs text-error">{t('location.coordError')}</p>
             : null}
           <button
             type="button"
             className="rounded bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-secondary"
             onClick={applyCoordinates}
           >
-            Apply Coordinates
+            {t('location.applyCoordinates')}
           </button>
         </div>
       </div>
     </div>
-  )
+  );
 }

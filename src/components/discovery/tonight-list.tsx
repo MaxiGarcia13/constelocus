@@ -1,31 +1,34 @@
-import type { ConstellationSighting } from '@/domain/tonight'
-import { SurfacePanel } from '@/components/ui/surface-panel'
-import { whereToLook } from '@/domain/directions'
-import { cn } from '@/lib/cn'
+import type { ConstellationSighting } from '@/domain/tonight';
+import { useTranslation } from 'react-i18next';
+import { SurfacePanel } from '@/components/ui/surface-panel';
+import { formatWhereToLook } from '@/i18n/format-directions';
+import { cn } from '@/lib/cn';
 
 interface TonightListProps {
-  items: ConstellationSighting[]
-  selectedId: string | null
-  onSelect: (id: string) => void
+  items: ConstellationSighting[];
+  selectedId: string | null;
+  onSelect: (id: string) => void;
 }
 
 export function TonightList({ items, selectedId, onSelect }: TonightListProps) {
+  const { t } = useTranslation();
+
   return (
     <SurfacePanel framed={false} tone="low" className="flex h-full min-h-0 flex-col gap-2 overflow-hidden p-2 lg:gap-4 lg:p-4">
       <div className="flex shrink-0 items-center justify-between gap-2">
-        <p className="font-display text-sm font-semibold text-on-surface">Prominent Tonight</p>
-        <p className="text-xs text-on-surface-variant">Sorted by elevation</p>
+        <p className="font-display text-sm font-semibold text-on-surface">{t('tonight.title')}</p>
+        <p className="text-xs text-on-surface-variant">{t('tonight.sortedByElevation')}</p>
       </div>
       <ul className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain">
         {items.length === 0
           ? (
               <li className="text-sm text-on-surface-variant">
-                No prominent constellations above the horizon tonight.
+                {t('tonight.empty')}
               </li>
             )
           : (
               items.map((item) => {
-                const selected = item.constellation.id === selectedId
+                const selected = item.constellation.id === selectedId;
                 return (
                   <li key={item.constellation.id} className="shrink-0">
                     <button
@@ -41,24 +44,24 @@ export function TonightList({ items, selectedId, onSelect }: TonightListProps) {
                       <span className="flex min-w-0 flex-col gap-1">
                         <span className="truncate text-sm font-semibold">{item.constellation.name}</span>
                         <span className="truncate text-xs text-on-surface-variant">
-                          {whereToLook({
+                          {formatWhereToLook(t, {
                             altitudeDegrees: item.altitudeDegrees,
                             azimuthDegrees: item.azimuthDegrees,
                           })}
                         </span>
                       </span>
-                      <span className="shrink-0 font-mono text-xs tabular-nums text-accent">
-                        Alt
+                      <span className="shrink-0 font-mono text-xs text-accent tabular-nums">
+                        {t('tonight.alt')}
                         {' '}
                         {Math.round(item.altitudeDegrees)}
                         °
                       </span>
                     </button>
                   </li>
-                )
+                );
               })
             )}
       </ul>
     </SurfacePanel>
-  )
+  );
 }

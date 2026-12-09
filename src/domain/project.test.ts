@@ -23,15 +23,15 @@ describe('projectHorizontal', () => {
   });
 
   it('returns null below the horizon', () => {
-    expect(projectHorizontal({ altitudeDegrees: -1, azimuthDegrees: 0 }, frame)).toBeNull()
-  })
+    expect(projectHorizontal({ altitudeDegrees: -1, azimuthDegrees: 0 }, frame)).toBeNull();
+  });
 
   it('rotates so the facing azimuth sits at the top when a heading is applied', () => {
-    const point = projectHorizontal({ altitudeDegrees: 20, azimuthDegrees: 120 }, frame, 120)!
-    expect(point.x).toBeCloseTo(frame.centerX, 0)
-    expect(point.y).toBeLessThan(frame.centerY)
-  })
-})
+    const point = projectHorizontal({ altitudeDegrees: 20, azimuthDegrees: 120 }, frame, 120)!;
+    expect(point.x).toBeCloseTo(frame.centerX, 0);
+    expect(point.y).toBeLessThan(frame.centerY);
+  });
+});
 
 describe('createProjectionFrame insets', () => {
   it('keeps the horizon circle inside the padded content box', () => {

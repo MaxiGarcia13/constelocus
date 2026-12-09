@@ -1,28 +1,30 @@
-import type { ReactNode } from 'react'
-import { useEffect, useRef, useState } from 'react'
-import { SkyCanvas, type SkyMapDisplayOptions } from '@/components/sky/sky-canvas'
-import { SurfacePanel } from '@/components/ui/surface-panel'
-import { hitTestConstellation } from '@/domain/sky-hit'
-import type { Observer } from '@/domain/observe'
-import { EMPTY_INSETS } from '@/domain/project'
-import { buildSkyModel } from '@/domain/sky-model'
-import { useSkyCameraGestures } from '@/hooks/use-sky-camera-gestures'
-import { clampSkyPan, clampSkyZoom, stepSkyZoom } from '@/lib/sky-zoom'
-import { cn } from '@/lib/cn'
+import type { ReactNode } from 'react';
+import type { SkyMapDisplayOptions } from '@/components/sky/sky-canvas';
+import type { Observer } from '@/domain/observe';
+import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { SkyCanvas } from '@/components/sky/sky-canvas';
+import { SurfacePanel } from '@/components/ui/surface-panel';
+import { EMPTY_INSETS } from '@/domain/project';
+import { hitTestConstellation } from '@/domain/sky-hit';
+import { buildSkyModel } from '@/domain/sky-model';
+import { useSkyCameraGestures } from '@/hooks/use-sky-camera-gestures';
+import { cn } from '@/lib/cn';
+import { clampSkyPan, clampSkyZoom, stepSkyZoom } from '@/lib/sky-zoom';
 
-type SkyMapPanelProps = {
-  observer: Observer
-  date: Date
-  selectedConstellationId: string | null
-  headingDegrees: number | null
-  visibleCount: number
-  display: SkyMapDisplayOptions
-  onDisplayChange: (next: SkyMapDisplayOptions) => void
-  onSelectConstellation: (id: string | null) => void
-  dock?: ReactNode
+interface SkyMapPanelProps {
+  observer: Observer;
+  date: Date;
+  selectedConstellationId: string | null;
+  headingDegrees: number | null;
+  visibleCount: number;
+  display: SkyMapDisplayOptions;
+  onDisplayChange: (next: SkyMapDisplayOptions) => void;
+  onSelectConstellation: (id: string | null) => void;
+  dock?: ReactNode;
 }
 
-const CARDINAL_EDGE_PAD = 20
+const CARDINAL_EDGE_PAD = 20;
 
 function MapToggle({
   label,
@@ -30,10 +32,10 @@ function MapToggle({
   onClick,
   wide = false,
 }: {
-  label: string
-  active: boolean
-  onClick: () => void
-  wide?: boolean
+  label: string;
+  active: boolean;
+  onClick: () => void;
+  wide?: boolean;
 }) {
   return (
     <button
@@ -50,7 +52,7 @@ function MapToggle({
     >
       {label}
     </button>
-  )
+  );
 }
 
 export function SkyMapPanel({
@@ -64,73 +66,81 @@ export function SkyMapPanel({
   onSelectConstellation,
   dock = null,
 }: SkyMapPanelProps) {
-  const [layersOpen, setLayersOpen] = useState(false)
-  const layersRef = useRef<HTMLDivElement>(null)
-  const previewRef = useRef<HTMLDivElement>(null)
-  const displayRef = useRef(display)
-  const selectRef = useRef(onSelectConstellation)
-  const skyRef = useRef({ observer, date, headingDegrees })
-  const horizonRadiusRef = useRef(100)
-  displayRef.current = display
-  selectRef.current = onSelectConstellation
-  skyRef.current = { observer, date, headingDegrees }
+  const { t } = useTranslation();
+  const [layersOpen, setLayersOpen] = useState(false);
+  const layersRef = useRef<HTMLDivElement>(null);
+  const previewRef = useRef<HTMLDivElement>(null);
+  const displayRef = useRef(display);
+  const selectRef = useRef(onSelectConstellation);
+  const skyRef = useRef({ observer, date, headingDegrees });
+  const horizonRadiusRef = useRef(100);
+  displayRef.current = display;
+  selectRef.current = onSelectConstellation;
+  skyRef.current = { observer, date, headingDegrees };
 
   useEffect(() => {
-    const node = previewRef.current
+    const node = previewRef.current;
     if (!node) {
-      return
+      return;
     }
     function updateRadius() {
-      const rect = node!.getBoundingClientRect()
-      horizonRadiusRef.current = Math.max(36, Math.min(rect.width, rect.height) / 2 - CARDINAL_EDGE_PAD)
+      const rect = node!.getBoundingClientRect();
+      horizonRadiusRef.current = Math.max(36, Math.min(rect.width, rect.height) / 2 - CARDINAL_EDGE_PAD);
     }
-    updateRadius()
-    const resizeObserver = new ResizeObserver(updateRadius)
-    resizeObserver.observe(node)
-    return () => resizeObserver.disconnect()
-  }, [])
+    updateRadius();
+    const resizeObserver = new ResizeObserver(updateRadius);
+    resizeObserver.observe(node);
+    return () => resizeObserver.disconnect();
+  }, []);
 
   useEffect(() => {
     if (!layersOpen) {
-      return
+      return;
     }
     function onPointerDown(event: PointerEvent) {
       if (!layersRef.current?.contains(event.target as Node)) {
-        setLayersOpen(false)
+        setLayersOpen(false);
       }
     }
-    document.addEventListener('pointerdown', onPointerDown)
-    return () => document.removeEventListener('pointerdown', onPointerDown)
-  }, [layersOpen])
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => document.removeEventListener('pointerdown', onPointerDown);
+  }, [layersOpen]);
 
   function patch(partial: Partial<SkyMapDisplayOptions>) {
-    onDisplayChange({ ...displayRef.current, ...partial })
+    onDisplayChange({
+      ...displayRef.current,
+      ...partial,
+    });
   }
 
   function setCamera(camera: { zoom: number; panX: number; panY: number }) {
-    patch(camera)
+    patch(camera);
   }
 
   function setZoom(zoom: number) {
-    const nextZoom = clampSkyZoom(zoom)
+    const nextZoom = clampSkyZoom(zoom);
     patch({
       zoom: nextZoom,
-      panX: nextZoom <= 1 ? 0 : displayRef.current.panX,
-      panY: nextZoom <= 1 ? 0 : displayRef.current.panY,
-    })
+      panX: nextZoom <= 1
+        ? 0
+        : displayRef.current.panX,
+      panY: nextZoom <= 1
+        ? 0
+        : displayRef.current.panY,
+    });
   }
 
   function resetCamera() {
-    patch({ zoom: 1, panX: 0, panY: 0 })
+    patch({ zoom: 1, panX: 0, panY: 0 });
   }
 
   function handleSkyTap(point: { x: number; y: number }) {
-    const node = previewRef.current
+    const node = previewRef.current;
     if (!node) {
-      return
+      return;
     }
-    const rect = node.getBoundingClientRect()
-    const { observer: skyObserver, date: skyDate, headingDegrees: heading } = skyRef.current
+    const rect = node.getBoundingClientRect();
+    const { observer: skyObserver, date: skyDate, headingDegrees: heading } = skyRef.current;
     const model = buildSkyModel(
       skyObserver,
       skyDate,
@@ -138,16 +148,16 @@ export function SkyMapPanel({
       rect.height,
       EMPTY_INSETS,
       heading ?? 0,
-    )
-    const camera = displayRef.current
-    const pan = clampSkyPan(camera.panX, camera.panY, camera.zoom, model.frame.radius)
+    );
+    const camera = displayRef.current;
+    const pan = clampSkyPan(camera.panX, camera.panY, camera.zoom, model.frame.radius);
     const hitId = hitTestConstellation(
       model,
       { zoom: camera.zoom, panX: pan.panX, panY: pan.panY },
       point.x,
       point.y,
-    )
-    selectRef.current(hitId)
+    );
+    selectRef.current(hitId);
   }
 
   useSkyCameraGestures({
@@ -160,7 +170,7 @@ export function SkyMapPanel({
     horizonRadiusRef,
     onCameraChange: setCamera,
     onTap: handleSkyTap,
-  })
+  });
 
   return (
     <SurfacePanel
@@ -177,25 +187,25 @@ export function SkyMapPanel({
             explore
           </span>
           <p className="truncate font-display text-sm font-semibold text-on-surface">
-            {`Sky Map · ${visibleCount} visible`}
+            {t('sky.mapTitle', { count: visibleCount })}
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
-          <span className="font-mono text-xs tabular-nums text-on-surface-variant">
+          <span className="font-mono text-xs text-on-surface-variant tabular-nums">
             {display.zoom.toFixed(1)}
             x
           </span>
           <button
             type="button"
-            aria-label="Reset view"
+            aria-label={t('sky.resetView')}
             className="rounded px-2 py-1 text-xs font-semibold text-on-surface-variant hover:text-primary"
             onClick={resetCamera}
           >
-            Reset
+            {t('sky.reset')}
           </button>
           <button
             type="button"
-            aria-label="Zoom out"
+            aria-label={t('sky.zoomOut')}
             className="flex size-8 items-center justify-center rounded-full text-on-surface hover:bg-surface-container-high hover:text-primary"
             onClick={() => setZoom(stepSkyZoom(display.zoom, -1))}
           >
@@ -203,7 +213,7 @@ export function SkyMapPanel({
           </button>
           <button
             type="button"
-            aria-label="Zoom in"
+            aria-label={t('sky.zoomIn')}
             className="flex size-8 items-center justify-center rounded-full text-on-surface hover:bg-surface-container-high hover:text-primary"
             onClick={() => setZoom(stepSkyZoom(display.zoom, 1))}
           >
@@ -213,7 +223,7 @@ export function SkyMapPanel({
             <button
               type="button"
               aria-expanded={layersOpen}
-              aria-label="Map layers"
+              aria-label={t('sky.layers')}
               className="flex size-8 items-center justify-center rounded-full text-on-surface hover:bg-surface-container-high hover:text-primary"
               onClick={() => setLayersOpen((open) => !open)}
             >
@@ -223,19 +233,19 @@ export function SkyMapPanel({
               ? (
                   <div className="absolute top-full right-0 z-10 mt-1 flex w-36 flex-col gap-2 rounded-md bg-surface-container-high p-2 shadow-lg">
                     <MapToggle
-                      label="Lines"
+                      label={t('sky.lines')}
                       wide
                       active={display.showLines}
                       onClick={() => patch({ showLines: !display.showLines })}
                     />
                     <MapToggle
-                      label="Labels"
+                      label={t('sky.labels')}
                       wide
                       active={display.showLabels}
                       onClick={() => patch({ showLabels: !display.showLabels })}
                     />
                     <MapToggle
-                      label="Grid"
+                      label={t('sky.grid')}
                       wide
                       active={display.showAltGrid}
                       onClick={() => patch({ showAltGrid: !display.showAltGrid })}
@@ -262,5 +272,5 @@ export function SkyMapPanel({
         {dock}
       </div>
     </SurfacePanel>
-  )
+  );
 }

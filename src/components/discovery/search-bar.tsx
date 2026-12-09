@@ -1,5 +1,6 @@
 import type { SearchBoxOption } from '@/components/ui/search-box';
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { SearchBox } from '@/components/ui/search-box';
 import { constellations } from '@/data/constellations';
 import { searchCatalog } from '@/domain/sky-model';
@@ -14,8 +15,9 @@ function optionId(type: 'constellation' | 'star', id: string): string {
 }
 
 export function SearchBar({ onSelectConstellation, onSelectStar }: SearchBarProps) {
+  const { t } = useTranslation();
   const [query, setQuery] = useState('');
-  const options = useMemo(() => browseOrSearch(query), [query]);
+  const options = useMemo(() => browseOrSearch(query, t), [query, t]);
 
   function selectResult(value: string) {
     const separator = value.indexOf(':');
@@ -30,18 +32,21 @@ export function SearchBar({ onSelectConstellation, onSelectStar }: SearchBarProp
 
   return (
     <SearchBox
-      label="Search"
-      placeholder="Search Orion, Sirius, Cassiopeia..."
+      label={t('search.label')}
+      placeholder={t('search.placeholder')}
       query={query}
       onQueryChange={setQuery}
       options={options}
-      emptyMessage="No matches"
+      emptyMessage={t('search.empty')}
       onSelect={selectResult}
     />
   );
 }
 
-function browseOrSearch(query: string): SearchBoxOption[] {
+function browseOrSearch(
+  query: string,
+  t: (key: string) => string,
+): SearchBoxOption[] {
   if (!query.trim()) {
     return [...constellations]
       .sort((left, right) => left.name.localeCompare(right.name))
@@ -55,7 +60,7 @@ function browseOrSearch(query: string): SearchBoxOption[] {
     id: optionId(result.type, result.id),
     label: result.name,
     detail: result.type === 'star'
-      ? 'Star'
-      : 'Constellation',
+      ? t('search.star')
+      : t('search.constellation'),
   }));
 }

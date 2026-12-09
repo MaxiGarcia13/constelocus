@@ -94,16 +94,6 @@ export function listTonight(
     });
 }
 
-export function formatPeakTime(peakAt: Date): string {
-  return peakAt.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-}
-
-export function tonightListLabel(sighting: ConstellationSighting): string {
-  if (sighting.status === 'visible') {
-    return 'Visible now';
-  }
-  if (sighting.status === 'rising-soon') {
-    return 'Rising soon';
-  }
-  return `Later · ${formatPeakTime(sighting.peakAt)}`;
+export function formatPeakTime(peakAt: Date, locale?: string): string {
+  return peakAt.toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' });
 }

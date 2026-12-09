@@ -1,23 +1,23 @@
-import type { KeyboardEvent } from 'react'
-import { useEffect, useId, useRef, useState } from 'react'
-import { cn } from '@/lib/cn'
+import type { KeyboardEvent } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
+import { cn } from '@/lib/cn';
 
 export interface SearchBoxOption {
-  id: string
-  label: string
-  detail?: string
+  id: string;
+  label: string;
+  detail?: string;
 }
 
 interface SearchBoxProps {
-  label: string
-  placeholder: string
-  query: string
-  onQueryChange: (query: string) => void
-  options: SearchBoxOption[]
-  onSelect: (id: string) => void
-  selectedId?: string
-  selectedLabel?: string
-  emptyMessage?: string
+  label: string;
+  placeholder: string;
+  query: string;
+  onQueryChange: (query: string) => void;
+  options: SearchBoxOption[];
+  onSelect: (id: string) => void;
+  selectedId?: string;
+  selectedLabel?: string;
+  emptyMessage?: string;
 }
 
 export function SearchBox({
@@ -31,88 +31,92 @@ export function SearchBox({
   selectedLabel,
   emptyMessage = 'No matches',
 }: SearchBoxProps) {
-  const [open, setOpen] = useState(false)
-  const [activeIndex, setActiveIndex] = useState(-1)
-  const rootRef = useRef<HTMLDivElement>(null)
-  const listRef = useRef<HTMLDivElement>(null)
-  const inputId = useId()
-  const listId = useId()
+  const [open, setOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(-1);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+  const inputId = useId();
+  const listId = useId();
 
   useEffect(() => {
-    setActiveIndex(-1)
-  }, [options])
+    setActiveIndex(-1);
+  }, [options]);
 
   useEffect(() => {
     if (!open || activeIndex < 0) {
-      return
+      return;
     }
-    const item = listRef.current?.querySelector<HTMLElement>(`[data-index="${activeIndex}"]`)
-    item?.scrollIntoView({ block: 'nearest' })
-  }, [open, activeIndex])
+    const item = listRef.current?.querySelector<HTMLElement>(`[data-index="${activeIndex}"]`);
+    item?.scrollIntoView({ block: 'nearest' });
+  }, [open, activeIndex]);
 
   useEffect(() => {
     if (!open) {
-      return
+      return;
     }
 
     function onPointerDown(event: PointerEvent) {
       if (!rootRef.current?.contains(event.target as Node)) {
-        dismiss()
+        dismiss();
       }
     }
 
-    document.addEventListener('pointerdown', onPointerDown)
-    return () => document.removeEventListener('pointerdown', onPointerDown)
-  }, [open, onQueryChange])
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => document.removeEventListener('pointerdown', onPointerDown);
+  }, [open, onQueryChange]);
 
   function dismiss() {
-    setOpen(false)
-    setActiveIndex(-1)
-    onQueryChange('')
+    setOpen(false);
+    setActiveIndex(-1);
+    onQueryChange('');
   }
 
   function choose(id: string) {
-    onSelect(id)
-    dismiss()
-    rootRef.current?.querySelector('input')?.blur()
+    onSelect(id);
+    dismiss();
+    rootRef.current?.querySelector('input')?.blur();
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     if (event.key === 'ArrowDown') {
-      event.preventDefault()
-      setOpen(true)
-      setActiveIndex((index) => Math.min(index + 1, options.length - 1))
-      return
+      event.preventDefault();
+      setOpen(true);
+      setActiveIndex((index) => Math.min(index + 1, options.length - 1));
+      return;
     }
     if (event.key === 'ArrowUp') {
-      event.preventDefault()
-      setOpen(true)
-      setActiveIndex((index) => Math.max(index - 1, 0))
-      return
+      event.preventDefault();
+      setOpen(true);
+      setActiveIndex((index) => Math.max(index - 1, 0));
+      return;
     }
     if (event.key === 'Escape') {
-      event.preventDefault()
-      dismiss()
-      event.currentTarget.blur()
-      return
+      event.preventDefault();
+      dismiss();
+      event.currentTarget.blur();
+      return;
     }
     if (event.key === 'Enter') {
-      const index = activeIndex >= 0 ? activeIndex : 0
-      const option = options[index]
+      const index = activeIndex >= 0
+        ? activeIndex
+        : 0;
+      const option = options[index];
       if (option && (activeIndex >= 0 || query.trim())) {
-        event.preventDefault()
-        choose(option.id)
+        event.preventDefault();
+        choose(option.id);
       }
     }
   }
 
-  const fieldValue = open ? query : (selectedLabel ?? query)
+  const fieldValue = open
+    ? query
+    : (selectedLabel ?? query);
 
   return (
     <div ref={rootRef} className={cn('relative', open && 'z-20')}>
       <div
         className={cn(
-          'flex items-center rounded-md bg-surface-container px-4 py-2 ring-1 ring-inset ring-outline-variant/60 transition-colors',
+          'flex items-center rounded-md bg-surface-container px-4 py-2 ring-1 ring-outline-variant/60 transition-colors ring-inset',
           open && 'ring-primary',
         )}
       >
@@ -128,16 +132,16 @@ export function SearchBox({
           value={fieldValue}
           placeholder={placeholder}
           onChange={(event) => {
-            onQueryChange(event.target.value)
-            setOpen(true)
+            onQueryChange(event.target.value);
+            setOpen(true);
           }}
           onPointerDown={() => setOpen(true)}
           onFocus={() => setOpen(true)}
           onBlur={(event) => {
             if (rootRef.current?.contains(event.relatedTarget as Node)) {
-              return
+              return;
             }
-            dismiss()
+            dismiss();
           }}
           onKeyDown={onKeyDown}
           className="w-full bg-transparent text-sm text-on-surface outline-none placeholder:text-outline"
@@ -159,7 +163,7 @@ export function SearchBox({
                 : options.map((option, index) => {
                     const marked = activeIndex >= 0
                       ? index === activeIndex
-                      : option.id === selectedId
+                      : option.id === selectedId;
                     return (
                       <button
                         key={option.id}
@@ -185,11 +189,11 @@ export function SearchBox({
                             )
                           : null}
                       </button>
-                    )
+                    );
                   })}
             </div>
           )
         : null}
     </div>
-  )
+  );
 }

@@ -1,0 +1,140 @@
+{
+  "language": {
+    "selector": "Idioma",
+    "en": "Inglés",
+    "es": "Español",
+    "switchToEn": "Cambiar a inglés",
+    "switchToEs": "Cambiar a español"
+  },
+  "header": {
+    "locationAria": "Ubicación: {{label}}",
+    "detectLocation": "Detectar ubicación actual",
+    "toggleCompass": "Alternar brújula"
+  },
+  "location": {
+    "yourLocation": "Tu ubicación",
+    "title": "Lugar de observación",
+    "current": "Actual:",
+    "detect": "Detectar ubicación actual",
+    "close": "Cerrar",
+    "presets": "Ciudades rápidas",
+    "filterCities": "Filtrar ciudades…",
+    "searchCities": "Buscar ciudades…",
+    "coordinates": "O introduce coordenadas exactas",
+    "latitude": "Latitud (°)",
+    "longitude": "Longitud (°)",
+    "applyCoordinates": "Aplicar coordenadas",
+    "coordError": "Introduce una latitud (−90…90) y longitud (−180…180) válidas.",
+    "geoUnsupported": "La geolocalización no está disponible en este navegador.",
+    "geoUnavailable": "Ubicación no disponible — se mantiene la actual",
+    "label": "Ubicación"
+  },
+  "sky": {
+    "mapTitle": "Mapa del cielo · {{count}} visibles",
+    "reset": "Restablecer",
+    "resetView": "Restablecer vista",
+    "zoomOut": "Alejar",
+    "zoomIn": "Acercar",
+    "layers": "Capas del mapa",
+    "lines": "Líneas",
+    "labels": "Etiquetas",
+    "grid": "Cuadrícula",
+    "canvasAria": "Mapa del cielo nocturno",
+    "cardinal": {
+      "n": "N",
+      "e": "E",
+      "s": "S",
+      "w": "O"
+    }
+  },
+  "time": {
+    "tonight": "Esta noche",
+    "rightNow": "Ahora",
+    "scrubAria": "Ajustar hora del cielo",
+    "resetNow": "Volver a ahora"
+  },
+  "explore": {
+    "title": "Explorar",
+    "sky": "Cielo",
+    "asideAria": "Explorar el cielo",
+    "lookingAt": "Mirando",
+    "tonightsSky": "El cielo de esta noche",
+    "openExplore": "Abre explorar para buscar en el cielo de esta noche",
+    "showSky": "Ver cielo"
+  },
+  "search": {
+    "label": "Buscar",
+    "placeholder": "Busca Orión, Sirio, Casiopea…",
+    "empty": "Sin resultados",
+    "star": "Estrella",
+    "constellation": "Constelación"
+  },
+  "tonight": {
+    "title": "Destacadas esta noche",
+    "sortedByElevation": "Ordenadas por elevación",
+    "empty": "No hay constelaciones destacadas sobre el horizonte esta noche.",
+    "alt": "Alt"
+  },
+  "detail": {
+    "whereToLook": "Dónde mirar",
+    "emptyHint": "Elige una constelación de la lista o búscala para resaltarla en el cielo.",
+    "constellationMeta": "Constelación · {{genitive}}",
+    "clearSelection": "Quitar selección",
+    "compassBearing": "Rumbo",
+    "elevationAngle": "Ángulo de elevación",
+    "brightestStar": "Estrella más brillante",
+    "bestTonight": "Mejor momento",
+    "elevationValue": "{{degrees}}° Alt",
+    "originTitle": "Origen y cómo identificarla",
+    "showBestTime": "Mostrar el cielo en el mejor momento"
+  },
+  "visibility": {
+    "visible": "Visible ahora",
+    "risingSoon": "Sale pronto",
+    "belowHorizon": "Bajo el horizonte",
+    "later": "Más tarde · {{time}}"
+  },
+  "directions": {
+    "belowHorizon": "Ahora está bajo el horizonte desde tu ubicación",
+    "look": "Mira hacia el {{cardinal}}, {{elevation}}",
+    "cardinal": {
+      "north": "norte",
+      "northeast": "noreste",
+      "east": "este",
+      "southeast": "sureste",
+      "south": "sur",
+      "southwest": "suroeste",
+      "west": "oeste",
+      "northwest": "noroeste"
+    },
+    "abbrev": {
+      "north": "N",
+      "northeast": "NE",
+      "east": "E",
+      "southeast": "SE",
+      "south": "S",
+      "southwest": "SO",
+      "west": "O",
+      "northwest": "NO"
+    },
+    "elevation": {
+      "nearHorizon": "cerca del horizonte",
+      "thirdUp": "a un tercio de altura",
+      "halfway": "a media altura en el cielo",
+      "high": "alto en el cielo",
+      "overhead": "casi en el cenit"
+    }
+  },
+  "compass": {
+    "orientation": "Orientación",
+    "compass": "Brújula",
+    "compassHeading": "Brújula · {{degrees}}°",
+    "chartNorthUp": "Carta · N arriba",
+    "chart": "Carta",
+    "pending": "Esperando la brújula…",
+    "denied": "Permiso de brújula denegado",
+    "unavailable": "No hay brújula en este dispositivo",
+    "enabled": "El mapa gira con el teléfono",
+    "disabled": "Mantén el norte arriba"
+  }
+}

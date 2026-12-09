@@ -1,17 +1,17 @@
-import { DetailPanel } from '@/components/discovery/detail-panel'
-import { SearchBar } from '@/components/discovery/search-bar'
-import { TonightList } from '@/components/discovery/tonight-list'
-import type { ConstellationSighting } from '@/domain/tonight'
+import type { ConstellationSighting } from '@/domain/tonight';
+import { DetailPanel } from '@/components/discovery/detail-panel';
+import { SearchBar } from '@/components/discovery/search-bar';
+import { TonightList } from '@/components/discovery/tonight-list';
 
-type ExplorePanelsProps = {
-  tonight: ConstellationSighting[]
-  selectedId: string | null
-  selectedSighting: ConstellationSighting | null
-  onSelectConstellation: (id: string) => void
-  onToggleConstellation: (id: string) => void
-  onClearSelection: () => void
-  onSelectStar: (starId: string) => void
-  onJumpToBestTime: (peakAt: Date) => void
+interface ExplorePanelsProps {
+  tonight: ConstellationSighting[];
+  selectedId: string | null;
+  selectedSighting: ConstellationSighting | null;
+  onSelectConstellation: (id: string) => void;
+  onToggleConstellation: (id: string) => void;
+  onClearSelection: () => void;
+  onSelectStar: (starId: string) => void;
+  onJumpToBestTime: (peakAt: Date) => void;
 }
 
 export function ExplorePanels({
@@ -25,7 +25,7 @@ export function ExplorePanels({
   onJumpToBestTime,
 }: ExplorePanelsProps) {
   return (
-    <div className="flex h-full min-h-0 w-full flex-col gap-2 overflow-hidden lg:gap-4">
+    <div className="flex size-full min-h-0 flex-col gap-2 overflow-hidden lg:gap-4">
       <div className="shrink-0">
         <SearchBar onSelectConstellation={onSelectConstellation} onSelectStar={onSelectStar} />
       </div>
@@ -40,5 +40,5 @@ export function ExplorePanels({
         <TonightList items={tonight} selectedId={selectedId} onSelect={onToggleConstellation} />
       </div>
     </div>
-  )
+  );
 }

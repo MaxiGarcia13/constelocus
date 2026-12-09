@@ -1,10 +1,11 @@
-import type { ReactNode } from 'react'
-import { cn } from '@/lib/cn'
+import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { cn } from '@/lib/cn';
 
-type MobileExploreAsideProps = {
-  open: boolean
-  onOpenChange: (open: boolean) => void
-  children: ReactNode
+interface MobileExploreAsideProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  children: ReactNode;
 }
 
 export function MobileExploreAside({
@@ -12,6 +13,8 @@ export function MobileExploreAside({
   onOpenChange,
   children,
 }: MobileExploreAsideProps) {
+  const { t } = useTranslation();
+
   return (
     <div className="pointer-events-none absolute inset-0 z-30 lg:hidden">
       <div
@@ -30,10 +33,10 @@ export function MobileExploreAside({
           open ? 'translate-x-0' : 'translate-x-full',
         )}
         aria-hidden={!open}
-        aria-label="Explore sky"
+        aria-label={t('explore.asideAria')}
       >
         <div className="flex shrink-0 items-center justify-between gap-2 border-b border-outline-variant px-4 py-2">
-          <p className="font-display text-sm font-semibold text-on-surface">Explore</p>
+          <p className="font-display text-sm font-semibold text-on-surface">{t('explore.title')}</p>
           <button
             type="button"
             className="inline-flex items-center gap-1 rounded border border-outline-variant bg-surface-container-high px-2 py-1 text-sm font-semibold text-on-surface"
@@ -41,7 +44,7 @@ export function MobileExploreAside({
             aria-expanded={open}
           >
             <span className="material-symbols-outlined text-base" aria-hidden>chevron_left</span>
-            Sky
+            {t('explore.sky')}
           </button>
         </div>
         <div className="min-h-0 flex-1 overflow-hidden p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
@@ -49,5 +52,5 @@ export function MobileExploreAside({
         </div>
       </aside>
     </div>
-  )
+  );
 }

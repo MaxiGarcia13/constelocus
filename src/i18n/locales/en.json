@@ -1,0 +1,140 @@
+{
+  "language": {
+    "selector": "Language",
+    "en": "English",
+    "es": "Spanish",
+    "switchToEn": "Switch to English",
+    "switchToEs": "Switch to Spanish"
+  },
+  "header": {
+    "locationAria": "Location: {{label}}",
+    "detectLocation": "Detect current location",
+    "toggleCompass": "Toggle compass"
+  },
+  "location": {
+    "yourLocation": "Your location",
+    "title": "Observing Location",
+    "current": "Current:",
+    "detect": "Detect current location",
+    "close": "Close",
+    "presets": "Quick City Presets",
+    "filterCities": "Filter cities…",
+    "searchCities": "Search cities…",
+    "coordinates": "Or Enter Exact Coordinates",
+    "latitude": "Latitude (°)",
+    "longitude": "Longitude (°)",
+    "applyCoordinates": "Apply Coordinates",
+    "coordError": "Enter valid latitude (−90…90) and longitude (−180…180).",
+    "geoUnsupported": "Geolocation is not supported in this browser.",
+    "geoUnavailable": "Location unavailable — using current setting",
+    "label": "Location"
+  },
+  "sky": {
+    "mapTitle": "Sky Map · {{count}} visible",
+    "reset": "Reset",
+    "resetView": "Reset view",
+    "zoomOut": "Zoom out",
+    "zoomIn": "Zoom in",
+    "layers": "Map layers",
+    "lines": "Lines",
+    "labels": "Labels",
+    "grid": "Grid",
+    "canvasAria": "Night sky map",
+    "cardinal": {
+      "n": "N",
+      "e": "E",
+      "s": "S",
+      "w": "W"
+    }
+  },
+  "time": {
+    "tonight": "Tonight",
+    "rightNow": "Right Now",
+    "scrubAria": "Scrub sky time",
+    "resetNow": "Reset to right now"
+  },
+  "explore": {
+    "title": "Explore",
+    "sky": "Sky",
+    "asideAria": "Explore sky",
+    "lookingAt": "Looking at",
+    "tonightsSky": "Tonight’s sky",
+    "openExplore": "Open explore to search tonight’s sky",
+    "showSky": "Show sky"
+  },
+  "search": {
+    "label": "Search",
+    "placeholder": "Search Orion, Sirius, Cassiopeia...",
+    "empty": "No matches",
+    "star": "Star",
+    "constellation": "Constellation"
+  },
+  "tonight": {
+    "title": "Prominent Tonight",
+    "sortedByElevation": "Sorted by elevation",
+    "empty": "No prominent constellations above the horizon tonight.",
+    "alt": "Alt"
+  },
+  "detail": {
+    "whereToLook": "Where to Look",
+    "emptyHint": "Select a constellation from the list or search to highlight it on the sky.",
+    "constellationMeta": "Constellation · {{genitive}}",
+    "clearSelection": "Clear selection",
+    "compassBearing": "Compass Bearing",
+    "elevationAngle": "Elevation Angle",
+    "brightestStar": "Brightest Star",
+    "bestTonight": "Best Tonight",
+    "elevationValue": "{{degrees}}° Alt",
+    "originTitle": "Origin & How to Spot It",
+    "showBestTime": "Show sky at best time"
+  },
+  "visibility": {
+    "visible": "Visible now",
+    "risingSoon": "Rising soon",
+    "belowHorizon": "Below the horizon",
+    "later": "Later · {{time}}"
+  },
+  "directions": {
+    "belowHorizon": "Currently below the horizon from your location",
+    "look": "Look {{cardinal}}, {{elevation}}",
+    "cardinal": {
+      "north": "North",
+      "northeast": "Northeast",
+      "east": "East",
+      "southeast": "Southeast",
+      "south": "South",
+      "southwest": "Southwest",
+      "west": "West",
+      "northwest": "Northwest"
+    },
+    "abbrev": {
+      "north": "N",
+      "northeast": "NE",
+      "east": "E",
+      "southeast": "SE",
+      "south": "S",
+      "southwest": "SW",
+      "west": "W",
+      "northwest": "NW"
+    },
+    "elevation": {
+      "nearHorizon": "near the horizon",
+      "thirdUp": "about a third of the way up",
+      "halfway": "about halfway up the sky",
+      "high": "high in the sky",
+      "overhead": "nearly overhead"
+    }
+  },
+  "compass": {
+    "orientation": "Orientation",
+    "compass": "Compass",
+    "compassHeading": "Compass · {{degrees}}°",
+    "chartNorthUp": "Chart · N up",
+    "chart": "Chart",
+    "pending": "Waiting for compass…",
+    "denied": "Compass permission denied",
+    "unavailable": "No compass on this device",
+    "enabled": "Map rotates with the phone",
+    "disabled": "Keep north at the top"
+  }
+}

@@ -1,17 +1,17 @@
-import type { HTMLAttributes } from 'react'
-import { cn } from '@/lib/cn'
+import type { HTMLAttributes } from 'react';
+import { cn } from '@/lib/cn';
 
 type SurfacePanelProps = HTMLAttributes<HTMLDivElement> & {
-  tone?: 'low' | 'default' | 'high' | 'lowest'
-  framed?: boolean
-}
+  tone?: 'low' | 'default' | 'high' | 'lowest';
+  framed?: boolean;
+};
 
 const TONE_CLASS = {
   lowest: 'bg-surface-container-lowest',
   low: 'bg-surface-container-low',
   default: 'bg-surface-container',
   high: 'bg-surface-container-high',
-} as const
+} as const;
 
 export function SurfacePanel({
   children,
@@ -32,5 +32,5 @@ export function SurfacePanel({
     >
       {children}
     </div>
-  )
+  );
 }

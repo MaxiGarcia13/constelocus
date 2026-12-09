@@ -1,13 +1,16 @@
-import { cn } from '@/lib/cn'
-import type { VisibilityStatus } from '@/domain/visibility'
-import { visibilityLabel } from '@/domain/directions'
+import type { VisibilityStatus } from '@/domain/visibility';
+import { useTranslation } from 'react-i18next';
+import { formatVisibilityLabel } from '@/i18n/format-directions';
+import { cn } from '@/lib/cn';
 
-type StatusBadgeProps = {
-  status: VisibilityStatus
-  className?: string
+interface StatusBadgeProps {
+  status: VisibilityStatus;
+  className?: string;
 }
 
 export function StatusBadge({ status, className }: StatusBadgeProps) {
+  const { t } = useTranslation();
+
   return (
     <span
       role="status"
@@ -19,7 +22,7 @@ export function StatusBadge({ status, className }: StatusBadgeProps) {
         className,
       )}
     >
-      {visibilityLabel(status)}
+      {formatVisibilityLabel(t, status)}
     </span>
-  )
+  );
 }

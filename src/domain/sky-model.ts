@@ -36,15 +36,15 @@ export function buildSkyModel(
   insets: ProjectionInsets = EMPTY_INSETS,
   headingDegrees = 0,
 ): SkyModel {
-  const frame = createProjectionFrame(width, height, insets)
-  const projectedStars: ProjectedStar[] = []
-  const pointsByStarId = new Map<string, Point2D>()
+  const frame = createProjectionFrame(width, height, insets);
+  const projectedStars: ProjectedStar[] = [];
+  const pointsByStarId = new Map<string, Point2D>();
 
   for (const star of stars) {
-    const horizontal = equatorialToHorizontal(star.raHours, star.decDegrees, observer, date)
-    const point = projectHorizontal(horizontal, frame, headingDegrees)
+    const horizontal = equatorialToHorizontal(star.raHours, star.decDegrees, observer, date);
+    const point = projectHorizontal(horizontal, frame, headingDegrees);
     if (!point) {
-      continue
+      continue;
     }
     projectedStars.push({
       star,

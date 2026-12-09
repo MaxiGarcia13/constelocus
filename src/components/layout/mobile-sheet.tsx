@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import type { ConstellationSighting } from '@/domain/tonight';
+import { useTranslation } from 'react-i18next';
 import { GlassPanel } from '@/components/ui/glass-panel';
-import { whereToLook } from '@/domain/directions';
+import { formatWhereToLook } from '@/i18n/format-directions';
 import { cn } from '@/lib/cn';
 
 interface MobileSheetProps {
@@ -12,12 +13,13 @@ interface MobileSheetProps {
 }
 
 export function MobileSheet({ open, onOpenChange, sighting, children }: MobileSheetProps) {
+  const { t } = useTranslation();
   const summary = sighting
-    ? whereToLook({
+    ? formatWhereToLook(t, {
         altitudeDegrees: sighting.altitudeDegrees,
         azimuthDegrees: sighting.azimuthDegrees,
       })
-    : 'Open explore to search tonight’s sky';
+    : t('explore.openExplore');
 
   return (
     <div
@@ -35,17 +37,17 @@ export function MobileSheet({ open, onOpenChange, sighting, children }: MobileSh
                 onClick={() => onOpenChange(true)}
                 aria-expanded={false}
               >
-                <div className="mx-auto h-1 w-10 rounded-full bg-fog-dim/50" />
+                <div className="mx-auto h-1 w-10 rounded-full bg-outline/50" />
                 <div className="flex items-center justify-between gap-4">
                   <div className="min-w-0">
-                    <p className="text-xs tracking-wide text-fog-dim uppercase">Looking at</p>
-                    <p className="truncate font-display text-xl text-amber sm:text-2xl">
-                      {sighting?.constellation.name ?? 'Tonight’s sky'}
+                    <p className="text-xs tracking-wide text-on-surface-variant uppercase">{t('explore.lookingAt')}</p>
+                    <p className="truncate font-display text-xl text-accent sm:text-2xl">
+                      {sighting?.constellation.name ?? t('explore.tonightsSky')}
                     </p>
-                    <p className="mt-1 truncate text-sm text-fog-dim sm:mt-2">{summary}</p>
+                    <p className="mt-1 truncate text-sm text-on-surface-variant sm:mt-2">{summary}</p>
                   </div>
-                  <span className="shrink-0 rounded-xl bg-amber/15 px-4 py-2 text-sm text-amber">
-                    Explore
+                  <span className="shrink-0 rounded-md bg-accent/15 px-4 py-2 text-sm text-accent">
+                    {t('explore.title')}
                   </span>
                 </div>
               </button>
@@ -53,15 +55,15 @@ export function MobileSheet({ open, onOpenChange, sighting, children }: MobileSh
           )
         : (
             <GlassPanel className="flex h-full min-h-0 flex-col overflow-hidden rounded-b-none border-b-0">
-              <div className="flex shrink-0 items-center justify-between gap-4 border-b border-glass-border p-4">
+              <div className="flex shrink-0 items-center justify-between gap-4 border-b border-outline-variant p-4">
                 <button
                   type="button"
                   className="flex flex-1 flex-col items-center gap-2"
                   onClick={() => onOpenChange(false)}
                   aria-expanded={true}
                 >
-                  <span className="h-1 w-10 rounded-full bg-fog-dim/50" />
-                  <span className="text-sm text-amber">Show sky</span>
+                  <span className="h-1 w-10 rounded-full bg-outline/50" />
+                  <span className="text-sm text-accent">{t('explore.showSky')}</span>
                 </button>
               </div>
               <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">

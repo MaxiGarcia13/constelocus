@@ -1,28 +1,13 @@
-import { GlassPanel } from '@/components/ui/glass-panel'
-import type { CompassStatus } from '@/hooks/use-device-heading'
+import type { CompassStatus } from '@/hooks/use-device-heading';
+import { useTranslation } from 'react-i18next';
+import { GlassPanel } from '@/components/ui/glass-panel';
 
-type CompassToggleProps = {
-  supported: boolean
-  enabled: boolean
-  status: CompassStatus
-  headingDegrees: number | null
-  onToggle: () => void
-}
-
-function statusCopy(status: CompassStatus, enabled: boolean): string {
-  if (status === 'pending') {
-    return 'Waiting for compass…'
-  }
-  if (status === 'denied') {
-    return 'Compass permission denied'
-  }
-  if (status === 'unavailable') {
-    return 'No compass on this device'
-  }
-  if (enabled) {
-    return 'Map rotates with the phone'
-  }
-  return 'Keep north at the top'
+interface CompassToggleProps {
+  supported: boolean;
+  enabled: boolean;
+  status: CompassStatus;
+  headingDegrees: number | null;
+  onToggle: () => void;
 }
 
 export function CompassToggle({
@@ -32,32 +17,48 @@ export function CompassToggle({
   headingDegrees,
   onToggle,
 }: CompassToggleProps) {
+  const { t } = useTranslation();
+
   if (!supported) {
-    return null
+    return null;
   }
+
+  const statusMessage = status === 'pending'
+    ? t('compass.pending')
+    : status === 'denied'
+      ? t('compass.denied')
+      : status === 'unavailable'
+        ? t('compass.unavailable')
+        : enabled
+          ? t('compass.enabled')
+          : t('compass.disabled');
+
+  const headingLabel = enabled && headingDegrees !== null
+    ? t('compass.compassHeading', {
+        degrees: Math.round(headingDegrees),
+      })
+    : enabled
+      ? t('compass.compass')
+      : t('compass.chartNorthUp');
 
   return (
     <GlassPanel className="px-4 py-2">
       <div className="flex items-center justify-between gap-4">
         <div className="min-w-0">
-          <p className="text-xs tracking-wide text-fog-dim uppercase">Orientation</p>
-          <p className="truncate text-sm text-fog">
-            {enabled && headingDegrees !== null
-              ? `Compass · ${Math.round(headingDegrees)}°`
-              : enabled
-                ? 'Compass'
-                : 'Chart · N up'}
-          </p>
-          <p className="mt-1 truncate text-xs text-fog-dim">{statusCopy(status, enabled)}</p>
+          <p className="text-xs tracking-wide text-on-surface-variant uppercase">{t('compass.orientation')}</p>
+          <p className="truncate text-sm text-on-surface">{headingLabel}</p>
+          <p className="mt-1 truncate text-xs text-on-surface-variant">{statusMessage}</p>
         </div>
         <button
           type="button"
-          className="shrink-0 rounded-xl bg-amber/15 px-4 py-2 text-sm text-amber transition hover:bg-amber/25"
+          className="shrink-0 rounded-md bg-accent/15 px-4 py-2 text-sm text-accent transition hover:bg-accent/25"
           onClick={onToggle}
         >
-          {enabled ? 'Chart' : 'Compass'}
+          {enabled
+            ? t('compass.chart')
+            : t('compass.compass')}
         </button>
       </div>
     </GlassPanel>
-  )
+  );
 }

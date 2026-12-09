@@ -2,58 +2,73 @@ import type { HorizontalCoords } from '@/domain/observe';
 import type { VisibilityStatus } from '@/domain/visibility';
 import { wrapDegrees } from '@/domain/angles';
 
-const CARDINALS = [
-  'North',
-  'Northeast',
-  'East',
-  'Southeast',
-  'South',
-  'Southwest',
-  'West',
-  'Northwest',
+export const CARDINAL_KEYS = [
+  'north',
+  'northeast',
+  'east',
+  'southeast',
+  'south',
+  'southwest',
+  'west',
+  'northwest',
 ] as const;
 
-export function cardinalFromAzimuth(azimuthDegrees: number): (typeof CARDINALS)[number] {
+export type CardinalKey = (typeof CARDINAL_KEYS)[number];
+
+export function cardinalKeyFromAzimuth(azimuthDegrees: number): CardinalKey {
   const index = Math.round(wrapDegrees(azimuthDegrees) / 45) % 8;
-  return CARDINALS[index];
+  return CARDINAL_KEYS[index];
 }
 
-const CARDINAL_ABBREVIATIONS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'] as const
+export const ELEVATION_KEYS = [
+  'nearHorizon',
+  'thirdUp',
+  'halfway',
+  'high',
+  'overhead',
+] as const;
 
-export function cardinalAbbreviation(azimuthDegrees: number): (typeof CARDINAL_ABBREVIATIONS)[number] {
-  const index = Math.round(wrapDegrees(azimuthDegrees) / 45) % 8
-  return CARDINAL_ABBREVIATIONS[index]
-}
+export type ElevationKey = (typeof ELEVATION_KEYS)[number];
 
-export function elevationPhrase(altitudeDegrees: number): string {
+export function elevationKey(altitudeDegrees: number): ElevationKey {
   if (altitudeDegrees < 10) {
-    return 'near the horizon';
+    return 'nearHorizon';
   }
   if (altitudeDegrees < 35) {
-    return 'about a third of the way up';
+    return 'thirdUp';
   }
   if (altitudeDegrees < 55) {
-    return 'about halfway up the sky';
+    return 'halfway';
   }
   if (altitudeDegrees < 75) {
-    return 'high in the sky';
+    return 'high';
   }
-  return 'nearly overhead';
+  return 'overhead';
 }
 
-export function whereToLook(coords: HorizontalCoords): string {
+export type WhereToLookSpec
+  = | { kind: 'below-horizon' }
+    | { kind: 'look'; cardinal: CardinalKey; elevation: ElevationKey };
+
+export function whereToLookSpec(coords: HorizontalCoords): WhereToLookSpec {
   if (coords.altitudeDegrees < 0) {
-    return 'Currently below the horizon from your location';
+    return { kind: 'below-horizon' };
   }
-  return `Look ${cardinalFromAzimuth(coords.azimuthDegrees)}, ${elevationPhrase(coords.altitudeDegrees)}`;
+  return {
+    kind: 'look',
+    cardinal: cardinalKeyFromAzimuth(coords.azimuthDegrees),
+    elevation: elevationKey(coords.altitudeDegrees),
+  };
 }
 
-export function visibilityLabel(status: VisibilityStatus): string {
+export function visibilityLabelKey(
+  status: VisibilityStatus,
+): 'visible' | 'risingSoon' | 'belowHorizon' {
   if (status === 'visible') {
-    return 'Visible now';
+    return 'visible';
   }
   if (status === 'rising-soon') {
-    return 'Rising soon';
+    return 'risingSoon';
   }
-  return 'Below the horizon';
+  return 'belowHorizon';
 }

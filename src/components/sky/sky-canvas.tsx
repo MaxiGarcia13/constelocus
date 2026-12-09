@@ -1,25 +1,27 @@
-import { useEffect, useRef } from 'react'
-import { drawSky } from '@/components/sky/draw-sky'
-import type { Observer } from '@/domain/observe'
-import { EMPTY_INSETS } from '@/domain/project'
-import { buildSkyModel } from '@/domain/sky-model'
-import { clampSkyPan } from '@/lib/sky-zoom'
+import type { CardinalLabels } from '@/components/sky/draw-sky';
+import type { Observer } from '@/domain/observe';
+import { useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
+import { drawSky } from '@/components/sky/draw-sky';
+import { EMPTY_INSETS } from '@/domain/project';
+import { buildSkyModel } from '@/domain/sky-model';
+import { clampSkyPan } from '@/lib/sky-zoom';
 
-export type SkyMapDisplayOptions = {
-  showLines: boolean
-  showLabels: boolean
-  showAltGrid: boolean
-  zoom: number
-  panX: number
-  panY: number
+export interface SkyMapDisplayOptions {
+  showLines: boolean;
+  showLabels: boolean;
+  showAltGrid: boolean;
+  zoom: number;
+  panX: number;
+  panY: number;
 }
 
-type SkyCanvasProps = {
-  observer: Observer
-  date: Date
-  selectedConstellationId: string | null
-  headingDegrees?: number | null
-  display: SkyMapDisplayOptions
+interface SkyCanvasProps {
+  observer: Observer;
+  date: Date;
+  selectedConstellationId: string | null;
+  headingDegrees?: number | null;
+  display: SkyMapDisplayOptions;
 }
 
 const SKY_COLORS = {
@@ -27,7 +29,7 @@ const SKY_COLORS = {
   fog: 'rgba(243, 222, 217, 0.88)',
   line: 'rgba(166, 139, 133, 0.4)',
   highlight: '#ffb4a4',
-} as const
+} as const;
 
 function paintSky(
   canvas: HTMLCanvasElement,
@@ -37,28 +39,30 @@ function paintSky(
     selectedConstellationId,
     headingDegrees,
     display,
+    cardinalLabels,
   }: {
-    observer: Observer
-    date: Date
-    selectedConstellationId: string | null
-    headingDegrees: number | null
-    display: SkyMapDisplayOptions
+    observer: Observer;
+    date: Date;
+    selectedConstellationId: string | null;
+    headingDegrees: number | null;
+    display: SkyMapDisplayOptions;
+    cardinalLabels: CardinalLabels;
   },
 ) {
-  const context = canvas.getContext('2d')
+  const context = canvas.getContext('2d');
   if (!context) {
-    return
+    return;
   }
 
-  const rect = canvas.getBoundingClientRect()
-  const dpr = window.devicePixelRatio || 1
-  canvas.width = Math.max(1, Math.floor(rect.width * dpr))
-  canvas.height = Math.max(1, Math.floor(rect.height * dpr))
-  context.setTransform(dpr, 0, 0, dpr, 0, 0)
+  const rect = canvas.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+  canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+  context.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-  const headingValue = headingDegrees ?? 0
-  const model = buildSkyModel(observer, date, rect.width, rect.height, EMPTY_INSETS, headingValue)
-  const pan = clampSkyPan(display.panX, display.panY, display.zoom, model.frame.radius)
+  const headingValue = headingDegrees ?? 0;
+  const model = buildSkyModel(observer, date, rect.width, rect.height, EMPTY_INSETS, headingValue);
+  const pan = clampSkyPan(display.panX, display.panY, display.zoom, model.frame.radius);
 
   drawSky(context, {
     model,
@@ -73,7 +77,8 @@ function paintSky(
       panX: pan.panX,
       panY: pan.panY,
     },
-  })
+    cardinalLabels,
+  });
 }
 
 export function SkyCanvas({
@@ -83,50 +88,78 @@ export function SkyCanvas({
   headingDegrees = null,
   display,
 }: SkyCanvasProps) {
-  const canvasRef = useRef<HTMLCanvasElement>(null)
-  const latestRef = useRef({ observer, date, selectedConstellationId, headingDegrees, display })
-  latestRef.current = { observer, date, selectedConstellationId, headingDegrees, display }
+  const { t, i18n } = useTranslation();
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const cardinalLabels: CardinalLabels = {
+    n: t('sky.cardinal.n'),
+    e: t('sky.cardinal.e'),
+    s: t('sky.cardinal.s'),
+    w: t('sky.cardinal.w'),
+  };
+  const latestRef = useRef({
+    observer,
+    date,
+    selectedConstellationId,
+    headingDegrees,
+    display,
+    cardinalLabels,
+  });
+  latestRef.current = {
+    observer,
+    date,
+    selectedConstellationId,
+    headingDegrees,
+    display,
+    cardinalLabels,
+  };
 
   useEffect(() => {
-    const canvas = canvasRef.current
+    const canvas = canvasRef.current;
     if (!canvas) {
-      return
+      return;
     }
 
-    let frameId = 0
+    let frameId = 0;
 
     function schedulePaint() {
-      cancelAnimationFrame(frameId)
+      cancelAnimationFrame(frameId);
       frameId = requestAnimationFrame(() => {
-        const node = canvasRef.current
+        const node = canvasRef.current;
         if (!node) {
-          return
+          return;
         }
-        paintSky(node, latestRef.current)
-      })
+        paintSky(node, latestRef.current);
+      });
     }
 
-    schedulePaint()
-    const resizeObserver = new ResizeObserver(schedulePaint)
-    resizeObserver.observe(canvas)
-    window.addEventListener('orientationchange', schedulePaint)
+    schedulePaint();
+    const resizeObserver = new ResizeObserver(schedulePaint);
+    resizeObserver.observe(canvas);
+    window.addEventListener('orientationchange', schedulePaint);
     return () => {
-      cancelAnimationFrame(frameId)
-      resizeObserver.disconnect()
-      window.removeEventListener('orientationchange', schedulePaint)
-    }
-  }, [])
+      cancelAnimationFrame(frameId);
+      resizeObserver.disconnect();
+      window.removeEventListener('orientationchange', schedulePaint);
+    };
+  }, []);
 
   useEffect(() => {
-    const canvas = canvasRef.current
+    const canvas = canvasRef.current;
     if (!canvas) {
-      return
+      return;
     }
     const frameId = requestAnimationFrame(() => {
-      paintSky(canvas, latestRef.current)
-    })
-    return () => cancelAnimationFrame(frameId)
-  }, [observer, date, selectedConstellationId, headingDegrees, display])
+      paintSky(canvas, latestRef.current);
+    });
+    return () => cancelAnimationFrame(frameId);
+  }, [
+    observer,
+    date,
+    selectedConstellationId,
+    headingDegrees,
+    display,
+    i18n.language,
+  ]);
 
-  return <canvas ref={canvasRef} className="absolute inset-0 size-full" aria-label="Night sky map" />
+  return <canvas ref={canvasRef} className="absolute inset-0 size-full" aria-label={t('sky.canvasAria')} />;
 }
