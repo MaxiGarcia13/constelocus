@@ -22,11 +22,11 @@ export default defineConfig({
     globals: true,
     setupFiles: ['./src/test/setup.ts'],
   },
-  server: {
+  server: process.env.NODE_ENV === 'development' ? {
     host: true,
     https: {
       key: fs.readFileSync('./localhost-key.pem'),
       cert: fs.readFileSync('./localhost.pem'),
     },
-  },
+  } : undefined,
 });
