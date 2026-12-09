@@ -128,6 +128,24 @@
       "overhead": "casi en el cenit"
     }
   },
+  "constellations": {
+    "uma": "Osa Mayor",
+    "ori": "Orión",
+    "cas": "Casiopea",
+    "cyg": "Cisne",
+    "leo": "Leo",
+    "sco": "Escorpio",
+    "lyr": "Lira",
+    "aql": "Águila",
+    "boo": "Boyero",
+    "vir": "Virgo",
+    "tau": "Tauro",
+    "aur": "Auriga",
+    "gem": "Géminis",
+    "peg": "Pegaso",
+    "cma": "Can Mayor",
+    "cru": "Cruz del Sur"
+  },
   "compass": {
     "orientation": "Orientación",
     "compass": "Brújula",

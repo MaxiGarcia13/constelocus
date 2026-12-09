@@ -1,6 +1,7 @@
 import type { ConstellationSighting } from '@/domain/tonight';
 import { useTranslation } from 'react-i18next';
 import { SKY_TIME_MAX_OFFSET, SKY_TIME_MIN_OFFSET } from '@/hooks/use-sky-time';
+import { formatConstellationName } from '@/i18n/format-catalog';
 
 interface MobileBottomDockProps {
   date: Date;
@@ -59,7 +60,9 @@ export function MobileBottomDock({
           aria-expanded={false}
         >
           <span className="truncate">
-            {sighting?.constellation.name ?? t('explore.title')}
+            {sighting
+              ? formatConstellationName(t, sighting.constellation.id)
+              : t('explore.title')}
           </span>
           <span className="material-symbols-outlined text-sm" aria-hidden>chevron_right</span>
         </button>

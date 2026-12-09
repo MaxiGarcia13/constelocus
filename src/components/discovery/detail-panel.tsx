@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { SurfacePanel } from '@/components/ui/surface-panel';
 import { formatPeakTime } from '@/domain/tonight';
+import { formatConstellationName } from '@/i18n/format-catalog';
 import { formatCardinalAbbrev, formatWhereToLook } from '@/i18n/format-directions';
 
 interface DetailPanelProps {
@@ -51,7 +52,7 @@ export function DetailPanel({ sighting, onJumpToBestTime, onClearSelection }: De
         <div className="min-w-0">
           <p className="text-xs font-semibold tracking-wide text-outline uppercase">{t('detail.whereToLook')}</p>
           <h2 className="mt-1 font-display text-xl font-semibold text-on-surface lg:text-2xl">
-            {sighting.constellation.name}
+            {formatConstellationName(t, sighting.constellation.id)}
           </h2>
           <p className="mt-1 text-sm text-on-surface-variant">
             {t('detail.constellationMeta', { genitive: sighting.constellation.genitive })}

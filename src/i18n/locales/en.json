@@ -128,6 +128,24 @@
       "overhead": "nearly overhead"
     }
   },
+  "constellations": {
+    "uma": "Ursa Major",
+    "ori": "Orion",
+    "cas": "Cassiopeia",
+    "cyg": "Cygnus",
+    "leo": "Leo",
+    "sco": "Scorpius",
+    "lyr": "Lyra",
+    "aql": "Aquila",
+    "boo": "Boötes",
+    "vir": "Virgo",
+    "tau": "Taurus",
+    "aur": "Auriga",
+    "gem": "Gemini",
+    "peg": "Pegasus",
+    "cma": "Canis Major",
+    "cru": "Crux"
+  },
   "compass": {
     "orientation": "Orientation",
     "compass": "Compass",

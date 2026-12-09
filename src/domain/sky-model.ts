@@ -101,15 +101,23 @@ function matchesSearch(name: string, aliases: string[] | undefined, query: strin
   return (aliases ?? []).some((alias) => normalizeSearchText(alias).includes(query));
 }
 
-export function searchCatalog(query: string): Array<{ type: 'constellation' | 'star'; id: string; name: string }> {
+export function searchCatalog(
+  query: string,
+  localizeConstellation?: (id: string, fallbackName: string) => string,
+): Array<{ type: 'constellation' | 'star'; id: string; name: string }> {
   const normalized = normalizeSearchText(query.trim());
   if (!normalized) {
     return [];
   }
 
   const constellationHits = constellations
-    .filter((constellation) => matchesSearch(constellation.name, constellation.aliases, normalized))
+    .filter((constellation) => {
+      const localized = localizeConstellation?.(constellation.id, constellation.name) ?? constellation.name;
+      return matchesSearch(constellation.name, constellation.aliases, normalized)
+        || matchesSearch(localized, undefined, normalized);
+    })
     .map((constellation) => {
+      const localized = localizeConstellation?.(constellation.id, constellation.name) ?? constellation.name;
       const matchedAlias = constellation.aliases?.find((alias) =>
         normalizeSearchText(alias).includes(normalized),
       );
@@ -117,8 +125,8 @@ export function searchCatalog(query: string): Array<{ type: 'constellation' | 's
         type: 'constellation' as const,
         id: constellation.id,
         name: matchedAlias
-          ? `${constellation.name} (${matchedAlias})`
-          : constellation.name,
+          ? `${localized} (${matchedAlias})`
+          : localized,
       };
     });
 

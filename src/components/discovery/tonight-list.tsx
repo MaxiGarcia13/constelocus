@@ -1,6 +1,7 @@
 import type { ConstellationSighting } from '@/domain/tonight';
 import { useTranslation } from 'react-i18next';
 import { SurfacePanel } from '@/components/ui/surface-panel';
+import { formatConstellationName } from '@/i18n/format-catalog';
 import { formatWhereToLook } from '@/i18n/format-directions';
 import { cn } from '@/lib/cn';
 
@@ -42,7 +43,9 @@ export function TonightList({ items, selectedId, onSelect }: TonightListProps) {
                       onClick={() => onSelect(item.constellation.id)}
                     >
                       <span className="flex min-w-0 flex-col gap-1">
-                        <span className="truncate text-sm font-semibold">{item.constellation.name}</span>
+                        <span className="truncate text-sm font-semibold">
+                          {formatConstellationName(t, item.constellation.id)}
+                        </span>
                         <span className="truncate text-xs text-on-surface-variant">
                           {formatWhereToLook(t, {
                             altitudeDegrees: item.altitudeDegrees,

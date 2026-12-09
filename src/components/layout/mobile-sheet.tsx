@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import type { ConstellationSighting } from '@/domain/tonight';
 import { useTranslation } from 'react-i18next';
 import { GlassPanel } from '@/components/ui/glass-panel';
+import { formatConstellationName } from '@/i18n/format-catalog';
 import { formatWhereToLook } from '@/i18n/format-directions';
 import { cn } from '@/lib/cn';
 
@@ -42,7 +43,9 @@ export function MobileSheet({ open, onOpenChange, sighting, children }: MobileSh
                   <div className="min-w-0">
                     <p className="text-xs tracking-wide text-on-surface-variant uppercase">{t('explore.lookingAt')}</p>
                     <p className="truncate font-display text-xl text-accent sm:text-2xl">
-                      {sighting?.constellation.name ?? t('explore.tonightsSky')}
+                      {sighting
+                        ? formatConstellationName(t, sighting.constellation.id)
+                        : t('explore.tonightsSky')}
                     </p>
                     <p className="mt-1 truncate text-sm text-on-surface-variant sm:mt-2">{summary}</p>
                   </div>

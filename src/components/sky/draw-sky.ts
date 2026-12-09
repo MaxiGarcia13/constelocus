@@ -29,6 +29,7 @@ export interface DrawSkyOptions {
   showAltGrid?: boolean;
   camera?: SkyCamera;
   cardinalLabels?: CardinalLabels;
+  constellationLabel?: string | null;
 }
 
 function starRadius(magnitude: number, zoom: number): number {
@@ -48,6 +49,7 @@ export function drawSky(
     showLines = true,
     showLabels = true,
     showAltGrid = false,
+    constellationLabel = null,
     camera = { zoom: 1, panX: 0, panY: 0 },
     cardinalLabels = { n: 'N', e: 'E', s: 'S', w: 'W' },
   }: DrawSkyOptions,
@@ -150,7 +152,9 @@ export function drawSky(
     const ys = mappedSelected.map((point) => point.y);
     const cx = (Math.min(...xs) + Math.max(...xs)) / 2;
     const top = Math.min(...ys);
-    const name = constellationsById[selectedConstellationId]?.name ?? selectedConstellationId;
+    const name = constellationLabel
+      ?? constellationsById[selectedConstellationId]?.name
+      ?? selectedConstellationId;
     ctx.fillStyle = highlight;
     ctx.font = '600 14px "Mona Sans", sans-serif';
     ctx.textAlign = 'center';

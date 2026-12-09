@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { drawSky } from '@/components/sky/draw-sky';
 import { EMPTY_INSETS } from '@/domain/project';
 import { buildSkyModel } from '@/domain/sky-model';
+import { formatConstellationName } from '@/i18n/format-catalog';
 import { clampSkyPan } from '@/lib/sky-zoom';
 
 export interface SkyMapDisplayOptions {
@@ -40,6 +41,7 @@ function paintSky(
     headingDegrees,
     display,
     cardinalLabels,
+    constellationLabel,
   }: {
     observer: Observer;
     date: Date;
@@ -47,6 +49,7 @@ function paintSky(
     headingDegrees: number | null;
     display: SkyMapDisplayOptions;
     cardinalLabels: CardinalLabels;
+    constellationLabel: string | null;
   },
 ) {
   const context = canvas.getContext('2d');
@@ -78,6 +81,7 @@ function paintSky(
       panY: pan.panY,
     },
     cardinalLabels,
+    constellationLabel,
   });
 }
 
@@ -96,6 +100,9 @@ export function SkyCanvas({
     s: t('sky.cardinal.s'),
     w: t('sky.cardinal.w'),
   };
+  const constellationLabel = selectedConstellationId
+    ? formatConstellationName(t, selectedConstellationId)
+    : null;
   const latestRef = useRef({
     observer,
     date,
@@ -103,6 +110,7 @@ export function SkyCanvas({
     headingDegrees,
     display,
     cardinalLabels,
+    constellationLabel,
   });
   latestRef.current = {
     observer,
@@ -111,6 +119,7 @@ export function SkyCanvas({
     headingDegrees,
     display,
     cardinalLabels,
+    constellationLabel,
   };
 
   useEffect(() => {
