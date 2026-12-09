@@ -92,9 +92,7 @@ export function App() {
       <header className="shrink-0 bg-surface-dim/80 backdrop-blur-md lg:border-b lg:border-outline-variant lg:bg-surface/90">
         <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-2 px-2 py-2 lg:px-4">
           <div className="flex min-w-0 items-center gap-2">
-            <span className="material-symbols-outlined shrink-0 text-primary" aria-hidden>
-              nights_stay
-            </span>
+
             <h1 className="truncate font-display text-base font-bold tracking-tight text-on-surface lg:text-xl">
               Constelocus
             </h1>
