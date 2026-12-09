@@ -8,6 +8,8 @@ type ExplorePanelsProps = {
   selectedId: string | null
   selectedSighting: ConstellationSighting | null
   onSelectConstellation: (id: string) => void
+  onToggleConstellation: (id: string) => void
+  onClearSelection: () => void
   onSelectStar: (starId: string) => void
   onJumpToBestTime: (peakAt: Date) => void
 }
@@ -17,6 +19,8 @@ export function ExplorePanels({
   selectedId,
   selectedSighting,
   onSelectConstellation,
+  onToggleConstellation,
+  onClearSelection,
   onSelectStar,
   onJumpToBestTime,
 }: ExplorePanelsProps) {
@@ -26,10 +30,14 @@ export function ExplorePanels({
         <SearchBar onSelectConstellation={onSelectConstellation} onSelectStar={onSelectStar} />
       </div>
       <div className="min-h-0 shrink overflow-y-auto overscroll-contain">
-        <DetailPanel sighting={selectedSighting} onJumpToBestTime={onJumpToBestTime} />
+        <DetailPanel
+          sighting={selectedSighting}
+          onJumpToBestTime={onJumpToBestTime}
+          onClearSelection={onClearSelection}
+        />
       </div>
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-        <TonightList items={tonight} selectedId={selectedId} onSelect={onSelectConstellation} />
+        <TonightList items={tonight} selectedId={selectedId} onSelect={onToggleConstellation} />
       </div>
     </div>
   )

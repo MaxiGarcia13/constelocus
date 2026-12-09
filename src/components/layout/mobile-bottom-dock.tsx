@@ -28,8 +28,8 @@ export function MobileBottomDock({
   })
 
   return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] lg:hidden">
-      <div className="pointer-events-auto flex items-center gap-2 rounded-full bg-surface-container/95 px-2 py-2 shadow-lg backdrop-blur-md">
+    <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden">
+      <div className="pointer-events-auto flex items-center gap-2 rounded-full bg-surface-dim/75 px-2 py-2 shadow-[0_8px_24px_rgb(0_0_0/0.45)] ring-1 ring-white/10 backdrop-blur-md">
         <button
           type="button"
           aria-label="Reset to right now"

@@ -7,6 +7,7 @@ import { formatPeakTime } from '@/domain/tonight'
 interface DetailPanelProps {
   sighting: ConstellationSighting | null
   onJumpToBestTime?: (peakAt: Date) => void
+  onClearSelection?: () => void
 }
 
 function MetricCard({ label, value }: { label: string; value: string }) {
@@ -18,7 +19,7 @@ function MetricCard({ label, value }: { label: string; value: string }) {
   )
 }
 
-export function DetailPanel({ sighting, onJumpToBestTime }: DetailPanelProps) {
+export function DetailPanel({ sighting, onJumpToBestTime, onClearSelection }: DetailPanelProps) {
   if (!sighting) {
     return (
       <SurfacePanel framed={false} className="flex flex-col gap-2 p-2 lg:gap-4 lg:p-4">
@@ -53,7 +54,21 @@ export function DetailPanel({ sighting, onJumpToBestTime }: DetailPanelProps) {
             {sighting.constellation.genitive}
           </p>
         </div>
-        <StatusBadge status={sighting.status} />
+        <div className="flex shrink-0 items-center gap-2">
+          <StatusBadge status={sighting.status} />
+          {onClearSelection
+            ? (
+                <button
+                  type="button"
+                  aria-label="Clear selection"
+                  className="flex size-8 items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface"
+                  onClick={onClearSelection}
+                >
+                  <span className="material-symbols-outlined text-base" aria-hidden>close</span>
+                </button>
+              )
+            : null}
+        </div>
       </div>
 
       <div className="flex items-center gap-2 rounded-md bg-surface-container-high p-2 lg:gap-4 lg:p-4">

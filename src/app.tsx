@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { LocationModal } from '@/components/controls/location-modal'
 import { TimeScrubber } from '@/components/controls/time-scrubber'
 import { ExplorePanels } from '@/components/layout/explore-panels'
@@ -28,7 +28,6 @@ export function App() {
   const { date, offsetMinutes, setOffsetMinutes, resetToNow, jumpToDate, isNow } = useSkyTime()
   const compass = useDeviceHeading()
   const [selectedConstellationId, setSelectedConstellationId] = useState<string | null>(null)
-  const [hasUserSelected, setHasUserSelected] = useState(false)
   const [locationOpen, setLocationOpen] = useState(false)
   const [exploreOpen, setExploreOpen] = useState(false)
   const [display, setDisplay] = useState<SkyMapDisplayOptions>(DEFAULT_DISPLAY)
@@ -39,13 +38,6 @@ export function App() {
     [tonight],
   )
 
-  useEffect(() => {
-    if (hasUserSelected) {
-      return
-    }
-    setSelectedConstellationId(tonight[0]?.constellation.id ?? null)
-  }, [tonight, hasUserSelected])
-
   const selectedSighting = useMemo(() => {
     if (!selectedConstellationId) {
       return null
@@ -54,11 +46,18 @@ export function App() {
   }, [selectedConstellationId, observer, date])
 
   function selectConstellation(id: string, revealSky = false) {
-    setHasUserSelected(true)
     setSelectedConstellationId(id)
     if (revealSky) {
       setExploreOpen(false)
     }
+  }
+
+  function toggleConstellation(id: string) {
+    setSelectedConstellationId((current) => (current === id ? null : id))
+  }
+
+  function clearSelection() {
+    setSelectedConstellationId(null)
   }
 
   function selectStar(starId: string) {
@@ -77,6 +76,8 @@ export function App() {
     selectedId: selectedConstellationId,
     selectedSighting,
     onSelectConstellation: (id: string) => selectConstellation(id, true),
+    onToggleConstellation: toggleConstellation,
+    onClearSelection: clearSelection,
     onSelectStar: selectStar,
     onJumpToBestTime: (peakAt: Date) => {
       jumpToDate(peakAt)
@@ -85,8 +86,8 @@ export function App() {
   }
 
   return (
-    <div className="relative flex h-dvh flex-col overflow-hidden bg-surface text-on-surface">
-      <header className="shrink-0 bg-surface/90 backdrop-blur-md lg:border-b lg:border-outline-variant">
+    <div className="relative flex h-dvh flex-col overflow-hidden bg-surface-dim text-on-surface lg:bg-surface">
+      <header className="shrink-0 bg-surface-dim/80 backdrop-blur-md lg:border-b lg:border-outline-variant lg:bg-surface/90">
         <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-2 px-2 py-2 lg:px-4">
           <div className="flex min-w-0 items-center gap-2">
             <span className="material-symbols-outlined shrink-0 text-primary" aria-hidden>
@@ -144,8 +145,8 @@ export function App() {
         </div>
       </header>
 
-      <main className="relative mx-auto flex min-h-0 w-full max-w-7xl flex-1 overflow-hidden lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-4 lg:p-4">
-        <section className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden pb-14 lg:gap-4 lg:pb-0">
+      <main className="relative mx-auto flex min-h-0 w-full max-w-7xl flex-1 overflow-hidden bg-surface-dim lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-4 lg:bg-transparent lg:p-4">
+        <section className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden lg:gap-4">
           <SkyMapPanel
             observer={observer}
             date={date}
@@ -154,6 +155,19 @@ export function App() {
             visibleCount={visibleCount}
             display={display}
             onDisplayChange={setDisplay}
+            dock={!exploreOpen
+              ? (
+                  <MobileBottomDock
+                    date={date}
+                    offsetMinutes={offsetMinutes}
+                    isNow={isNow}
+                    onOffsetChange={setOffsetMinutes}
+                    onReset={resetToNow}
+                    sighting={selectedSighting}
+                    onOpenExplore={() => setExploreOpen(true)}
+                  />
+                )
+              : null}
           />
           <div className="hidden shrink-0 lg:block">
             <TimeScrubber
@@ -169,20 +183,6 @@ export function App() {
         <aside className="hidden min-h-0 min-w-0 overflow-hidden lg:flex">
           <ExplorePanels {...exploreProps} />
         </aside>
-
-        {!exploreOpen
-          ? (
-              <MobileBottomDock
-                date={date}
-                offsetMinutes={offsetMinutes}
-                isNow={isNow}
-                onOffsetChange={setOffsetMinutes}
-                onReset={resetToNow}
-                sighting={selectedSighting}
-                onOpenExplore={() => setExploreOpen(true)}
-              />
-            )
-          : null}
 
         <MobileExploreAside open={exploreOpen} onOpenChange={setExploreOpen}>
           <ExplorePanels {...exploreProps} />

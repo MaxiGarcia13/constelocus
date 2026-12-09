@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { useEffect, useRef, useState } from 'react'
 import { SkyCanvas, type SkyMapDisplayOptions } from '@/components/sky/sky-canvas'
 import { SurfacePanel } from '@/components/ui/surface-panel'
@@ -12,6 +13,7 @@ type SkyMapPanelProps = {
   visibleCount: number
   display: SkyMapDisplayOptions
   onDisplayChange: (next: SkyMapDisplayOptions) => void
+  dock?: ReactNode
 }
 
 function MapToggle({
@@ -48,6 +50,7 @@ export function SkyMapPanel({
   visibleCount,
   display,
   onDisplayChange,
+  dock = null,
 }: SkyMapPanelProps) {
   const [layersOpen, setLayersOpen] = useState(false)
   const layersRef = useRef<HTMLDivElement>(null)
@@ -74,7 +77,7 @@ export function SkyMapPanel({
       <button
         type="button"
         aria-label="Zoom out"
-        className="flex size-8 items-center justify-center rounded-full bg-surface-container-high/90 text-on-surface backdrop-blur-sm hover:text-primary"
+        className="flex size-8 items-center justify-center rounded-full bg-surface-dim/70 text-on-surface backdrop-blur-sm hover:text-primary"
         onClick={() => patch({ zoom: Math.max(0.7, Number((display.zoom - 0.1).toFixed(1))) })}
       >
         <span className="material-symbols-outlined text-base" aria-hidden>remove</span>
@@ -82,7 +85,7 @@ export function SkyMapPanel({
       <button
         type="button"
         aria-label="Zoom in"
-        className="flex size-8 items-center justify-center rounded-full bg-surface-container-high/90 text-on-surface backdrop-blur-sm hover:text-primary"
+        className="flex size-8 items-center justify-center rounded-full bg-surface-dim/70 text-on-surface backdrop-blur-sm hover:text-primary"
         onClick={() => patch({ zoom: Math.min(1.8, Number((display.zoom + 0.1).toFixed(1))) })}
       >
         <span className="material-symbols-outlined text-base" aria-hidden>add</span>
@@ -165,14 +168,14 @@ export function SkyMapPanel({
                 type="button"
                 aria-expanded={layersOpen}
                 aria-label="Map layers"
-                className="flex size-8 items-center justify-center rounded-full bg-surface-container-high/90 text-on-surface backdrop-blur-sm"
+                className="flex size-8 items-center justify-center rounded-full bg-surface-dim/70 text-on-surface backdrop-blur-sm"
                 onClick={() => setLayersOpen((open) => !open)}
               >
                 <span className="material-symbols-outlined text-base" aria-hidden>layers</span>
               </button>
               {layersOpen
                 ? (
-                    <div className="absolute top-full right-0 z-10 mt-1 flex flex-col gap-1 rounded-md bg-surface-container p-2 shadow-lg">
+                    <div className="absolute top-full right-0 z-10 mt-1 flex flex-col gap-1 rounded-md bg-surface-dim/90 p-2 shadow-lg backdrop-blur-md">
                       <MapToggle
                         label="Lines"
                         active={display.showLines}
@@ -195,6 +198,8 @@ export function SkyMapPanel({
             {zoomControls}
           </div>
         </div>
+
+        {dock}
       </div>
 
       <p className="hidden shrink-0 border-t border-outline-variant pt-2 text-xs text-on-surface-variant lg:block">
