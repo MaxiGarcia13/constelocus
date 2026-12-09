@@ -11,13 +11,20 @@ export function useSkyTime() {
   const nowRef = useRef(Date.now());
   const date = new Date(nowRef.current + offsetMinutes * 60_000);
 
+  const isNow = offsetMinutes === 0;
+
   useEffect(() => {
+    if (!isNow) {
+      return;
+    }
+    nowRef.current = Date.now();
+    setClockTick((tick) => tick + 1);
     const id = window.setInterval(() => {
       nowRef.current = Date.now();
       setClockTick((tick) => tick + 1);
     }, LIVE_TICK_MS);
     return () => window.clearInterval(id);
-  }, []);
+  }, [isNow]);
 
   const resetToNow = useCallback(() => {
     nowRef.current = Date.now();
@@ -35,6 +42,6 @@ export function useSkyTime() {
     setOffsetMinutes,
     resetToNow,
     jumpToDate,
-    isNow: offsetMinutes === 0,
+    isNow,
   };
 }
