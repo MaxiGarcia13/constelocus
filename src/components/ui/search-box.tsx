@@ -112,11 +112,10 @@ export function SearchBox({
     <div ref={rootRef} className={cn('relative', open && 'z-20')}>
       <div
         className={cn(
-          'flex items-center rounded-md bg-surface-container px-4 py-2 ring-1 ring-outline-variant/60 transition-colors',
+          'flex items-center rounded-md bg-surface-container px-4 py-2 ring-1 ring-inset ring-outline-variant/60 transition-colors',
           open && 'ring-primary',
         )}
       >
-
         <label htmlFor={inputId} className="sr-only">{label}</label>
         <input
           id={inputId}
