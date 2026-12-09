@@ -194,12 +194,7 @@ export function SkyMapPanel({
           explore
         </span>
         <p className="font-display text-sm font-semibold text-on-surface">
-          Sky Map
-          <span className="ml-2 font-mono text-xs font-normal tabular-nums text-on-surface-variant">
-            {visibleCount}
-            {' '}
-            visible
-          </span>
+          {`Sky Map · ${visibleCount} visible`}
         </p>
       </div>
 
