@@ -9,7 +9,7 @@ alwaysApply: true
 
 - Single Vite web app at the repo root (React + TypeScript + Tailwind CSS)
 - Astronomy and catalogs run entirely in the browser for v1 — no backend required
-- UI chrome uses glass panels; the sky map itself is full-bleed canvas (not a glass card)
+- UI chrome uses tonal surface panels; the sky map sits in an inset observatory viewport
 
 ## Boundaries
 
@@ -25,7 +25,7 @@ alwaysApply: true
 - Mix canvas rendering, domain transforms, and overlay UI in one file
 - Invent a backend, IPC bridge, or Electron shell for v1
 - Use Vue, Electron, or monorepo `packages/*` layouts from other projects
-- Treat the sky map as a card — overlays float on top of the full-bleed sky
+- Mix Stitch mock HTML into production components — port structure and tokens into React modules
 
 ## Testing
 

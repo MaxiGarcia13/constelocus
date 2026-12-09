@@ -18,6 +18,13 @@ export function cardinalFromAzimuth(azimuthDegrees: number): (typeof CARDINALS)[
   return CARDINALS[index];
 }
 
+const CARDINAL_ABBREVIATIONS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'] as const
+
+export function cardinalAbbreviation(azimuthDegrees: number): (typeof CARDINAL_ABBREVIATIONS)[number] {
+  const index = Math.round(wrapDegrees(azimuthDegrees) / 45) % 8
+  return CARDINAL_ABBREVIATIONS[index]
+}
+
 export function elevationPhrase(altitudeDegrees: number): string {
   if (altitudeDegrees < 10) {
     return 'near the horizon';

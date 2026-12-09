@@ -10,6 +10,8 @@ const CARDINALS: Array<{ label: string; azimuth: number }> = [
   { label: 'W', azimuth: 270 },
 ]
 
+const ALT_GRID_DEGREES = [30, 60]
+
 export type DrawSkyOptions = {
   model: SkyModel
   selectedConstellationId: string | null
@@ -18,10 +20,13 @@ export type DrawSkyOptions = {
   line: string
   highlight: string
   headingDegrees?: number
+  showLines?: boolean
+  showLabels?: boolean
+  showAltGrid?: boolean
 }
 
 function starRadius(magnitude: number): number {
-  return Math.max(0.8, 3.6 - magnitude * 0.55);
+  return Math.max(0.8, 3.6 - magnitude * 0.55)
 }
 
 export function drawSky(
@@ -34,6 +39,9 @@ export function drawSky(
     line,
     highlight,
     headingDegrees = 0,
+    showLines = true,
+    showLabels = true,
+    showAltGrid = false,
   }: DrawSkyOptions,
 ): void {
   const { frame, projectedStars, lines } = model
@@ -41,9 +49,9 @@ export function drawSky(
     selectedConstellationId
       ? (constellationsById[selectedConstellationId]?.memberStarIds ?? [])
       : [],
-  );
+  )
 
-  ctx.clearRect(0, 0, frame.width, frame.height);
+  ctx.clearRect(0, 0, frame.width, frame.height)
 
   const gradient = ctx.createRadialGradient(
     frame.centerX,
@@ -52,18 +60,33 @@ export function drawSky(
     frame.centerX,
     frame.centerY,
     frame.radius * 1.2,
-  );
-  gradient.addColorStop(0, '#12101a');
-  gradient.addColorStop(0.55, '#08080e');
-  gradient.addColorStop(1, '#050508');
-  ctx.fillStyle = gradient;
-  ctx.fillRect(0, 0, frame.width, frame.height);
+  )
+  gradient.addColorStop(0, '#241917')
+  gradient.addColorStop(0.55, '#1b110f')
+  gradient.addColorStop(1, '#160c0a')
+  ctx.fillStyle = gradient
+  ctx.fillRect(0, 0, frame.width, frame.height)
 
-  ctx.beginPath();
-  ctx.arc(frame.centerX, frame.centerY, frame.radius, 0, Math.PI * 2);
-  ctx.strokeStyle = 'rgba(232, 180, 120, 0.2)';
-  ctx.lineWidth = 1;
-  ctx.stroke();
+  ctx.beginPath()
+  ctx.arc(frame.centerX, frame.centerY, frame.radius, 0, Math.PI * 2)
+  ctx.strokeStyle = 'rgba(87, 66, 61, 0.9)'
+  ctx.lineWidth = 1
+  ctx.stroke()
+
+  if (showAltGrid) {
+    for (const altitude of ALT_GRID_DEGREES) {
+      const zenithDistance = 90 - altitude
+      const r = frame.radius * Math.tan((zenithDistance / 2) * DEG_TO_RAD)
+      if (r <= 0 || r >= frame.radius) {
+        continue
+      }
+      ctx.beginPath()
+      ctx.arc(frame.centerX, frame.centerY, r, 0, Math.PI * 2)
+      ctx.strokeStyle = 'rgba(166, 139, 133, 0.28)'
+      ctx.lineWidth = 1
+      ctx.stroke()
+    }
+  }
 
   for (const { label, azimuth } of CARDINALS) {
     const rad = screenAzimuth(azimuth, headingDegrees) * DEG_TO_RAD
@@ -71,57 +94,63 @@ export function drawSky(
     const x = frame.centerX + Math.sin(rad) * labelRadius
     const y = frame.centerY - Math.cos(rad) * labelRadius
     ctx.fillStyle = accent
-    ctx.font = '600 12px Outfit, sans-serif'
+    ctx.font = '600 12px "Mona Sans", sans-serif'
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
     ctx.fillText(label, x, y)
   }
 
-  for (const segment of lines) {
-    const selected = segment.constellationId === selectedConstellationId;
-    ctx.beginPath();
-    ctx.moveTo(segment.from.x, segment.from.y);
-    ctx.lineTo(segment.to.x, segment.to.y);
-    ctx.strokeStyle = selected ? highlight : line;
-    ctx.lineWidth = selected ? 2 : 1;
-    ctx.stroke();
-  }
-
-  const labelBudget = new Set<string>();
-  for (const item of projectedStars) {
-    const selected = selectedMembers.has(item.star.id);
-    const radius = starRadius(item.star.magnitude) * (selected ? 1.35 : 1);
-    ctx.beginPath();
-    ctx.arc(item.point.x, item.point.y, radius, 0, Math.PI * 2);
-    ctx.fillStyle = selected ? highlight : fog;
-    ctx.fill();
-
-    const shouldLabel
-      = selected
-        || (item.star.magnitude <= 1.2 && labelBudget.size < 10 && !labelBudget.has(item.star.id));
-    if (shouldLabel) {
-      labelBudget.add(item.star.id);
-      ctx.fillStyle = selected ? highlight : accent;
-      ctx.font = '500 11px Outfit, sans-serif';
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'bottom';
-      ctx.fillText(item.star.name, item.point.x + 6, item.point.y - 4);
+  if (showLines) {
+    for (const segment of lines) {
+      const selected = segment.constellationId === selectedConstellationId
+      ctx.beginPath()
+      ctx.moveTo(segment.from.x, segment.from.y)
+      ctx.lineTo(segment.to.x, segment.to.y)
+      ctx.strokeStyle = selected ? highlight : line
+      ctx.lineWidth = selected ? 2 : 1
+      ctx.stroke()
     }
   }
 
-  if (selectedConstellationId) {
-    const selectedStars = projectedStars.filter((item) => selectedMembers.has(item.star.id));
+  const labeledStars = new Set<string>()
+  for (const item of projectedStars) {
+    const selected = selectedMembers.has(item.star.id)
+    const radius = starRadius(item.star.magnitude) * (selected ? 1.35 : 1)
+    ctx.beginPath()
+    ctx.arc(item.point.x, item.point.y, radius, 0, Math.PI * 2)
+    ctx.fillStyle = selected ? highlight : fog
+    ctx.fill()
+
+    // Skip member star names when a constellation title is shown — they collide.
+    const shouldLabel
+      = showLabels
+        && !selected
+        && item.star.magnitude <= 1.2
+        && labeledStars.size < 10
+        && !labeledStars.has(item.star.id)
+    if (shouldLabel) {
+      labeledStars.add(item.star.id)
+      ctx.fillStyle = accent
+      ctx.font = '500 11px Commissioner, sans-serif'
+      ctx.textAlign = 'left'
+      ctx.textBaseline = 'bottom'
+      ctx.fillText(item.star.name, item.point.x + 6, item.point.y - 4)
+    }
+  }
+
+  if (showLabels && selectedConstellationId) {
+    const selectedStars = projectedStars.filter((item) => selectedMembers.has(item.star.id))
     if (selectedStars.length > 0) {
-      const xs = selectedStars.map((item) => item.point.x);
-      const ys = selectedStars.map((item) => item.point.y);
-      const cx = (Math.min(...xs) + Math.max(...xs)) / 2;
-      const cy = (Math.min(...ys) + Math.max(...ys)) / 2;
-      const name = constellationsById[selectedConstellationId]?.name ?? selectedConstellationId;
-      ctx.fillStyle = highlight;
-      ctx.font = '600 14px Outfit, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(name, cx, cy - 16);
+      const xs = selectedStars.map((item) => item.point.x)
+      const ys = selectedStars.map((item) => item.point.y)
+      const cx = (Math.min(...xs) + Math.max(...xs)) / 2
+      const top = Math.min(...ys)
+      const name = constellationsById[selectedConstellationId]?.name ?? selectedConstellationId
+      ctx.fillStyle = highlight
+      ctx.font = '600 14px "Mona Sans", sans-serif'
+      ctx.textAlign = 'center'
+      ctx.textBaseline = 'bottom'
+      ctx.fillText(name, cx, top - 10)
     }
   }
 }

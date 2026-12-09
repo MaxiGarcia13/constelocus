@@ -13,3 +13,4 @@ localhost-key.pem
 localhost.pem
 
 .cursor/mcp.json
+.stitch

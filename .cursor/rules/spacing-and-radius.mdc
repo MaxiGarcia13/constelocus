@@ -1,17 +1,16 @@
 ---
-description: Even spacing scale and unified border radius for UI
-globs: "**/*.{tsx,css}"
-alwaysApply: false
+description: Spacing scale and corner radius conventions
+alwaysApply: true
 ---
 
 # Spacing and radius
 
 ## Spacing
 
-Use even Tailwind spacing steps only: `2`, `4`, `6`, `8`, `10`, `12`, …
+Prefer even Tailwind spacing steps: `2`, `4`, `6`, `8`, `10`, `12`, …
 
-- Prefer for `gap`, `p`/`px`/`py`, `m`/`mx`/`my`/`mt`/`mb`, and positioning offsets
-- Do **not** use odd or half steps (`1`, `1.5`, `2.5`, `3`, `5`, …)
+- Use for `gap`, `p`/`px`/`py`, `m`/`mx`/`my`/`mt`/`mb`, and positioning offsets
+- Prefer `gap-4` / `p-4` for panel sections; denser control clusters may use `gap-2`
 
 ```html
 <!-- ❌ BAD -->
@@ -27,20 +26,21 @@ Use even Tailwind spacing steps only: `2`, `4`, `6`, `8`, `10`, `12`, …
 
 ## Radius
 
-Default to `rounded-xl` everywhere.
+Default to `rounded-md` (12px) for panels, inputs, and cards.
 
-Exceptions only when geometry requires it:
+Exceptions:
 
-- `rounded-full` — circles / pills (avatars, badges, status dots)
+- `rounded-full` — circles / pills (badges, icon buttons, scrubber thumbs)
+- `rounded-lg` — larger dialog shells
 - `rounded-l-none` / `rounded-r-none` — joined control groups
 
 ```html
 <!-- ❌ BAD -->
-<section class="rounded-lg p-4">…</section>
-<button class="rounded-md px-4 py-2">…</button>
+<section class="rounded-sm p-4">…</section>
+<button class="rounded-xl px-4 py-2">…</button>
 
 <!-- ✅ GOOD -->
-<section class="rounded-xl p-4">…</section>
-<button class="rounded-xl px-4 py-2">…</button>
+<section class="rounded-md p-4">…</section>
+<button class="rounded-md px-4 py-2">…</button>
 <span class="size-2 rounded-full">…</span>
 ```

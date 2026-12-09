@@ -31,7 +31,7 @@ export function SearchBar({ onSelectConstellation, onSelectStar }: SearchBarProp
   return (
     <SearchBox
       label="Search"
-      placeholder="Orion, Vega, Cassiopeia…"
+      placeholder="Search Orion, Sirius, Cassiopeia..."
       query={query}
       onQueryChange={setQuery}
       options={options}

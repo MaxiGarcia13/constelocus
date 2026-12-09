@@ -1,0 +1,189 @@
+import { useEffect, useId, useMemo, useState } from 'react'
+import { locationPresets } from '@/data/location-presets'
+import type { Observer } from '@/domain/observe'
+import { cn } from '@/lib/cn'
+
+type LocationModalProps = {
+  open: boolean
+  onClose: () => void
+  label: string
+  geoError: string | null
+  onSelect: (observer: Observer, label: string) => void
+  onDetectLocation: () => void
+}
+
+function normalize(value: string): string {
+  return value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+}
+
+export function LocationModal({
+  open,
+  onClose,
+  label,
+  geoError,
+  onSelect,
+  onDetectLocation,
+}: LocationModalProps) {
+  const titleId = useId()
+  const [query, setQuery] = useState('')
+  const [latitude, setLatitude] = useState('')
+  const [longitude, setLongitude] = useState('')
+  const [coordError, setCoordError] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!open) {
+      return
+    }
+    setQuery('')
+    setCoordError(null)
+    function onKey(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        onClose()
+      }
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [open, onClose])
+
+  const presets = useMemo(() => {
+    const normalized = normalize(query.trim())
+    return locationPresets.filter(
+      (preset) => !normalized || normalize(preset.label).includes(normalized),
+    )
+  }, [query])
+
+  if (!open) {
+    return null
+  }
+
+  function applyCoordinates() {
+    const lat = Number(latitude)
+    const lon = Number(longitude)
+    if (!Number.isFinite(lat) || !Number.isFinite(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) {
+      setCoordError('Enter valid latitude (−90…90) and longitude (−180…180).')
+      return
+    }
+    onSelect({ latitudeDegrees: lat, longitudeDegrees: lon }, `${lat.toFixed(2)}°, ${lon.toFixed(2)}°`)
+    onClose()
+  }
+
+  return (
+    <div
+      className="fixed inset-0 z-40 flex items-center justify-center bg-surface-dim/90 p-4"
+      role="presentation"
+      onClick={onClose}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        className="flex w-full max-w-md flex-col gap-4 rounded-lg border border-outline-variant bg-surface-container p-6"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <div className="flex items-center justify-between gap-2">
+          <h2 id={titleId} className="font-display text-lg font-semibold text-on-surface">
+            Observing Location
+          </h2>
+          <button
+            type="button"
+            aria-label="Close"
+            className="flex size-8 items-center justify-center rounded-full text-on-surface-variant hover:text-primary"
+            onClick={onClose}
+          >
+            <span className="material-symbols-outlined" aria-hidden>close</span>
+          </button>
+        </div>
+
+        <p className="text-sm text-on-surface-variant">
+          Current:
+          {' '}
+          <span className="text-on-surface">{label}</span>
+        </p>
+
+        <button
+          type="button"
+          className="inline-flex items-center justify-center gap-2 rounded bg-secondary-container px-4 py-2 text-sm font-semibold text-on-secondary-container transition hover:bg-surface-container-highest"
+          onClick={() => {
+            onDetectLocation()
+            onClose()
+          }}
+        >
+          <span className="material-symbols-outlined" aria-hidden>my_location</span>
+          Detect current location
+        </button>
+
+        {geoError
+          ? <p className="text-xs text-error">{geoError}</p>
+          : null}
+
+        <div className="flex flex-col gap-2">
+          <p className="text-xs font-semibold tracking-wide text-outline uppercase">Quick City Presets</p>
+          <input
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Filter cities…"
+            className="rounded-md border border-outline-variant bg-surface-container-low px-4 py-2 text-sm text-on-surface outline-none placeholder:text-outline focus:border-primary"
+          />
+          <ul className="grid max-h-40 grid-cols-2 gap-2 overflow-y-auto">
+            {presets.map((preset) => (
+              <li key={preset.label}>
+                <button
+                  type="button"
+                  className={cn(
+                    'w-full rounded-md border border-outline-variant px-2 py-2 text-left text-sm transition',
+                    preset.label === label
+                      ? 'bg-primary/15 text-primary'
+                      : 'bg-surface-container-low text-on-surface hover:bg-surface-container-high',
+                  )}
+                  onClick={() => {
+                    onSelect(preset.observer, preset.label)
+                    onClose()
+                  }}
+                >
+                  {preset.label}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="flex flex-col gap-2 border-t border-outline-variant pt-4">
+          <p className="text-xs font-semibold tracking-wide text-outline uppercase">
+            Or Enter Exact Coordinates
+          </p>
+          <div className="grid grid-cols-2 gap-2">
+            <label className="flex flex-col gap-1 text-xs text-on-surface-variant">
+              Latitude (°)
+              <input
+                inputMode="decimal"
+                value={latitude}
+                onChange={(event) => setLatitude(event.target.value)}
+                className="rounded-md border border-outline-variant bg-surface-container-low px-2 py-2 font-mono text-sm text-on-surface outline-none focus:border-primary"
+              />
+            </label>
+            <label className="flex flex-col gap-1 text-xs text-on-surface-variant">
+              Longitude (°)
+              <input
+                inputMode="decimal"
+                value={longitude}
+                onChange={(event) => setLongitude(event.target.value)}
+                className="rounded-md border border-outline-variant bg-surface-container-low px-2 py-2 font-mono text-sm text-on-surface outline-none focus:border-primary"
+              />
+            </label>
+          </div>
+          {coordError
+            ? <p className="text-xs text-error">{coordError}</p>
+            : null}
+          <button
+            type="button"
+            className="rounded bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-secondary"
+            onClick={applyCoordinates}
+          >
+            Apply Coordinates
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}

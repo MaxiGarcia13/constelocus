@@ -1,5 +1,5 @@
 ---
-description: Night-sky theme and glass overlay conventions
+description: Constelocus night-vision observatory theme conventions
 alwaysApply: true
 ---
 
@@ -7,27 +7,31 @@ alwaysApply: true
 
 ## Look
 
-- Deep near-black night background for the sky (not flat mid-gray)
-- Soft amber or warm-red accents for night-vision-friendly chrome
-- Define colors as CSS variables; map Tailwind utilities to those tokens
+- Warm-obsidian surfaces (`surface` / `surface-container-*`), not cool mid-gray or pure black alone
+- Ember-coral primary (`primary`) and soft amber accent (`accent`) for night-vision-friendly chrome
+- Define colors as CSS variables in `src/index.css` `@theme`; map Tailwind utilities to those tokens
 - Avoid purple/indigo gradient themes, heavy glow effects, and bright white UI
 
-## Glass
+## Surfaces
 
-Use glass only for overlays and controls that sit on the sky:
+Chrome uses **tonal surface panels**, not translucent glass over the sky:
 
-- Translucent background (`bg-*/40` or token equivalent)
-- `backdrop-blur`
-- Subtle border; default `rounded-xl`
-
-Typical glass surfaces: search, constellation detail, location picker, time scrubber.
+- `bg-surface-container` / `surface-container-low` / `high` with `border-outline-variant`
+- Default control radius `rounded-md` (12px); pills use `rounded-full`
+- Hierarchy from sky viewport (`surface-container-lowest`) up to interactive cards (`surface-container-high`)
 
 ## Sky map
 
-- Full-bleed visual plane — not inset, not a glass card, not a rounded media tile
-- Labels and constellation lines stay on the canvas; chrome floats above
+- Inset observatory viewport inside the main grid (left/center), not a floating full-bleed hero alone
+- Map chrome (Lines / Labels / Alt Grid / zoom) sits on the viewport card
+- Labels and constellation lines render on the canvas
+
+## Brand
+
+- Product chrome title: **Constelocus**
+- Fonts: Mona Sans (display), Commissioner (body), Red Hat Mono (tabular readouts)
 
 ## Do not
 
-- Put stats strips, promo chips, or card grids in the first viewport
+- Put stats strips, promo chips, or marketing card grids in the first viewport
 - Use high-glare whites or saturated blues that wash out dark-adapted eyes

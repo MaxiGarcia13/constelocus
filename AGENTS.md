@@ -6,13 +6,13 @@ Constelocus helps stargazers identify stars and constellations visible from thei
 
 - React + TypeScript + Vite
 - Tailwind CSS
-- Night / star-themed dark UI with glass panels for overlays
+- Night-vision UI: warm-obsidian tonal panels, inset sky viewport
 
 ## Product priorities
 
 1. Accurate sky for lat/lon + date/time
 2. Clear constellation shapes and “where to look” guidance
-3. Night-vision-friendly UI (deep dark, soft amber/red accents, glass overlays)
+3. Night-vision-friendly UI (ember-coral / amber accents, tonal surfaces)
 
 Do not invent a backend for v1 — catalogs and transforms are client-side.
 

@@ -1,84 +1,96 @@
-import type { ConstellationSighting } from '@/domain/tonight';
-import { GlassPanel } from '@/components/ui/glass-panel';
-import { visibilityLabel, whereToLook } from '@/domain/directions';
-import { formatPeakTime } from '@/domain/tonight';
+import type { ConstellationSighting } from '@/domain/tonight'
+import { StatusBadge } from '@/components/ui/status-badge'
+import { SurfacePanel } from '@/components/ui/surface-panel'
+import { cardinalAbbreviation, whereToLook } from '@/domain/directions'
+import { formatPeakTime } from '@/domain/tonight'
 
 interface DetailPanelProps {
-  sighting: ConstellationSighting | null;
-  onJumpToBestTime?: (peakAt: Date) => void;
+  sighting: ConstellationSighting | null
+  onJumpToBestTime?: (peakAt: Date) => void
+}
+
+function MetricCard({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex flex-col gap-1 rounded-md border border-outline-variant bg-surface-container-low p-2">
+      <p className="text-xs text-on-surface-variant">{label}</p>
+      <p className="font-mono text-sm tabular-nums text-on-surface">{value}</p>
+    </div>
+  )
 }
 
 export function DetailPanel({ sighting, onJumpToBestTime }: DetailPanelProps) {
   if (!sighting) {
     return (
-      <GlassPanel className="p-4">
-        <p className="text-xs tracking-wide text-fog-dim uppercase">Where to look</p>
-        <p className="mt-2 text-sm text-fog-dim">
+      <SurfacePanel className="flex flex-col gap-2 p-2 lg:gap-4 lg:p-4">
+        <p className="text-xs font-semibold tracking-wide text-outline uppercase">Where to Look</p>
+        <p className="text-sm text-on-surface-variant">
           Select a constellation from the list or search to highlight it on the sky.
         </p>
-      </GlassPanel>
-    );
+      </SurfacePanel>
+    )
   }
 
-  const coords = {
-    altitudeDegrees: sighting.altitudeDegrees,
-    azimuthDegrees: sighting.azimuthDegrees,
-  };
   const canJumpToPeak
     = sighting.peakAltitudeDegrees > 0
       && sighting.status !== 'visible'
-      && typeof onJumpToBestTime === 'function';
+      && typeof onJumpToBestTime === 'function'
+
+  const bearing = `${Math.round(sighting.azimuthDegrees)}° ${cardinalAbbreviation(sighting.azimuthDegrees)}`
+  const elevation = `${Math.round(sighting.altitudeDegrees)}° Alt`
+  const brightest = `${sighting.brightestStar.name} (${sighting.brightestStar.magnitude.toFixed(2)} mag)`
 
   return (
-    <GlassPanel className="p-4" data-testid="detail-panel">
-      <p className="text-xs tracking-wide text-fog-dim uppercase">Where to look</p>
-      <h2 className="mt-2 font-display text-3xl text-amber">{sighting.constellation.name}</h2>
-      <p className="mt-2 text-sm text-fog">{whereToLook(coords)}</p>
-      <dl className="mt-4 grid grid-cols-2 gap-4 text-sm">
-        <div>
-          <dt className="text-fog-dim">Status</dt>
-          <dd className="text-fog">{visibilityLabel(sighting.status)}</dd>
+    <SurfacePanel className="flex flex-col gap-2 p-2 lg:gap-4 lg:p-4" data-testid="detail-panel" tone="low">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div className="min-w-0">
+          <p className="text-xs font-semibold tracking-wide text-outline uppercase">Where to Look</p>
+          <h2 className="mt-1 font-display text-xl font-semibold text-on-surface lg:text-2xl">
+            {sighting.constellation.name}
+          </h2>
+          <p className="mt-1 text-sm text-on-surface-variant">
+            Constellation ·
+            {' '}
+            {sighting.constellation.genitive}
+          </p>
         </div>
-        <div>
-          <dt className="text-fog-dim">Bearing</dt>
-          <dd className="text-fog">
-            {Math.round(sighting.azimuthDegrees)}
-            °
-          </dd>
-        </div>
-        <div>
-          <dt className="text-fog-dim">Elevation</dt>
-          <dd className="text-fog">
-            {Math.round(sighting.altitudeDegrees)}
-            °
-          </dd>
-        </div>
-        <div>
-          <dt className="text-fog-dim">Brightest</dt>
-          <dd className="text-fog">{sighting.brightestStar.name}</dd>
-        </div>
-      </dl>
-      <p className="mt-4 text-sm text-fog-dim">{sighting.constellation.mythology}</p>
-      <p className="mt-4 text-sm text-fog">
-        Best viewing tonight around
-        {' '}
-        {formatPeakTime(sighting.peakAt)}
-        {sighting.peakAltitudeDegrees > 0
-          ? ` (${Math.round(sighting.peakAltitudeDegrees)}° elevation)`
-          : ' (stays low or below the horizon)'}
-        .
-      </p>
+        <StatusBadge status={sighting.status} />
+      </div>
+
+      <div className="flex items-center gap-2 rounded-md border border-outline-variant bg-surface-container-high p-2 lg:gap-4 lg:p-4">
+        <span className="material-symbols-outlined shrink-0 text-primary" aria-hidden>navigation</span>
+        <p className="text-sm text-on-surface">{whereToLook({
+          altitudeDegrees: sighting.altitudeDegrees,
+          azimuthDegrees: sighting.azimuthDegrees,
+        })}
+        </p>
+      </div>
+
+      <div className="grid grid-cols-2 gap-2">
+        <MetricCard label="Compass Bearing" value={bearing} />
+        <MetricCard label="Elevation Angle" value={elevation} />
+        <MetricCard label="Brightest Star" value={brightest} />
+        <MetricCard label="Best Tonight" value={formatPeakTime(sighting.peakAt)} />
+      </div>
+
+      <div className="flex flex-col gap-1 border-t border-outline-variant pt-2 lg:gap-2 lg:pt-4">
+        <p className="font-display text-sm font-semibold text-on-surface">Origin & How to Spot It</p>
+        <p className="line-clamp-3 text-sm text-on-surface-variant lg:line-clamp-4">
+          {sighting.constellation.mythology}
+        </p>
+      </div>
+
       {canJumpToPeak
         ? (
             <button
               type="button"
-              className="mt-4 w-full rounded-xl bg-amber/15 px-4 py-2 text-sm text-amber transition hover:bg-amber/25"
+              className="inline-flex w-full items-center justify-center gap-2 rounded bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-secondary"
               onClick={() => onJumpToBestTime(sighting.peakAt)}
             >
+              <span className="material-symbols-outlined text-base" aria-hidden>center_focus_strong</span>
               Show sky at best time
             </button>
           )
         : null}
-    </GlassPanel>
-  );
+    </SurfacePanel>
+  )
 }
