@@ -157,6 +157,13 @@ export function App() {
             visibleCount={visibleCount}
             display={display}
             onDisplayChange={setDisplay}
+            onSelectConstellation={(id) => {
+              if (!id) {
+                clearSelection()
+                return
+              }
+              selectConstellation(id)
+            }}
             dock={!exploreOpen
               ? (
                   <MobileBottomDock

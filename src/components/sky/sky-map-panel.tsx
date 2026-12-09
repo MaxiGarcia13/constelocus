@@ -2,10 +2,13 @@ import type { ReactNode } from 'react'
 import { useEffect, useRef, useState } from 'react'
 import { SkyCanvas, type SkyMapDisplayOptions } from '@/components/sky/sky-canvas'
 import { SurfacePanel } from '@/components/ui/surface-panel'
-import { useSkyCameraGestures } from '@/hooks/use-sky-camera-gestures'
-import { clampSkyZoom, stepSkyZoom } from '@/lib/sky-zoom'
-import { cn } from '@/lib/cn'
+import { hitTestConstellation } from '@/domain/sky-hit'
 import type { Observer } from '@/domain/observe'
+import { EMPTY_INSETS } from '@/domain/project'
+import { buildSkyModel } from '@/domain/sky-model'
+import { useSkyCameraGestures } from '@/hooks/use-sky-camera-gestures'
+import { clampSkyPan, clampSkyZoom, stepSkyZoom } from '@/lib/sky-zoom'
+import { cn } from '@/lib/cn'
 
 type SkyMapPanelProps = {
   observer: Observer
@@ -15,6 +18,7 @@ type SkyMapPanelProps = {
   visibleCount: number
   display: SkyMapDisplayOptions
   onDisplayChange: (next: SkyMapDisplayOptions) => void
+  onSelectConstellation: (id: string | null) => void
   dock?: ReactNode
 }
 
@@ -57,14 +61,19 @@ export function SkyMapPanel({
   visibleCount,
   display,
   onDisplayChange,
+  onSelectConstellation,
   dock = null,
 }: SkyMapPanelProps) {
   const [layersOpen, setLayersOpen] = useState(false)
   const layersRef = useRef<HTMLDivElement>(null)
   const previewRef = useRef<HTMLDivElement>(null)
   const displayRef = useRef(display)
+  const selectRef = useRef(onSelectConstellation)
+  const skyRef = useRef({ observer, date, headingDegrees })
   const horizonRadiusRef = useRef(100)
   displayRef.current = display
+  selectRef.current = onSelectConstellation
+  skyRef.current = { observer, date, headingDegrees }
 
   useEffect(() => {
     const node = previewRef.current
@@ -115,6 +124,32 @@ export function SkyMapPanel({
     patch({ zoom: 1, panX: 0, panY: 0 })
   }
 
+  function handleSkyTap(point: { x: number; y: number }) {
+    const node = previewRef.current
+    if (!node) {
+      return
+    }
+    const rect = node.getBoundingClientRect()
+    const { observer: skyObserver, date: skyDate, headingDegrees: heading } = skyRef.current
+    const model = buildSkyModel(
+      skyObserver,
+      skyDate,
+      rect.width,
+      rect.height,
+      EMPTY_INSETS,
+      heading ?? 0,
+    )
+    const camera = displayRef.current
+    const pan = clampSkyPan(camera.panX, camera.panY, camera.zoom, model.frame.radius)
+    const hitId = hitTestConstellation(
+      model,
+      { zoom: camera.zoom, panX: pan.panX, panY: pan.panY },
+      point.x,
+      point.y,
+    )
+    selectRef.current(hitId)
+  }
+
   useSkyCameraGestures({
     targetRef: previewRef,
     camera: {
@@ -124,6 +159,7 @@ export function SkyMapPanel({
     },
     horizonRadiusRef,
     onCameraChange: setCamera,
+    onTap: handleSkyTap,
   })
 
   const zoomControls = (
@@ -239,10 +275,6 @@ export function SkyMapPanel({
 
         {dock}
       </div>
-
-      <p className="hidden shrink-0 border-t border-outline-variant pt-2 text-xs text-on-surface-variant lg:block">
-        Center is directly overhead (90° Zenith). Outer ring is your horizon (0°). Scroll or pinch to zoom; drag to pan when zoomed in.
-      </p>
     </SurfacePanel>
   )
 }

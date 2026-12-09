@@ -6,7 +6,10 @@ type UseSkyCameraGesturesOptions = {
   camera: SkyCamera
   horizonRadiusRef: RefObject<number>
   onCameraChange: (camera: SkyCamera) => void
+  onTap?: (point: { x: number; y: number }) => void
 }
+
+const TAP_MOVE_THRESHOLD_PX = 8
 
 function touchDistance(a: Touch, b: Touch): number {
   const dx = a.clientX - b.clientX
@@ -30,11 +33,14 @@ export function useSkyCameraGestures({
   camera,
   horizonRadiusRef,
   onCameraChange,
+  onTap,
 }: UseSkyCameraGesturesOptions): void {
   const cameraRef = useRef(camera)
   const onCameraChangeRef = useRef(onCameraChange)
+  const onTapRef = useRef(onTap)
   cameraRef.current = camera
   onCameraChangeRef.current = onCameraChange
+  onTapRef.current = onTap
 
   useEffect(() => {
     const element = targetRef.current
@@ -46,10 +52,15 @@ export function useSkyCameraGestures({
     let pinchStartDistance = 0
     let pinchStartCamera: SkyCamera = { zoom: 1, panX: 0, panY: 0 }
     let pinchStartFocus = { x: 0, y: 0 }
+    let pinchActive = false
     let panning = false
     let panPointerId: number | null = null
     let lastClientX = 0
     let lastClientY = 0
+    let tapPointerId: number | null = null
+    let tapStartX = 0
+    let tapStartY = 0
+    let tapMoved = false
 
     function localPoint(clientX: number, clientY: number): { x: number; y: number } {
       const rect = target.getBoundingClientRect()
@@ -101,6 +112,10 @@ export function useSkyCameraGestures({
       if (isInteractiveTarget(event.target)) {
         return
       }
+      tapPointerId = event.pointerId
+      tapStartX = event.clientX
+      tapStartY = event.clientY
+      tapMoved = false
       if (cameraRef.current.zoom <= 1) {
         return
       }
@@ -112,6 +127,12 @@ export function useSkyCameraGestures({
     }
 
     function onPointerMove(event: PointerEvent) {
+      if (event.pointerId === tapPointerId) {
+        const moved = Math.hypot(event.clientX - tapStartX, event.clientY - tapStartY)
+        if (moved > TAP_MOVE_THRESHOLD_PX) {
+          tapMoved = true
+        }
+      }
       if (!panning || event.pointerId !== panPointerId) {
         return
       }
@@ -138,12 +159,37 @@ export function useSkyCameraGestures({
       }
     }
 
+    function onPointerUp(event: PointerEvent) {
+      endPan(event)
+      if (event.pointerId !== tapPointerId) {
+        return
+      }
+      const shouldTap = !tapMoved && !pinchActive
+      const point = localPoint(event.clientX, event.clientY)
+      tapPointerId = null
+      tapMoved = false
+      if (shouldTap) {
+        onTapRef.current?.(point)
+      }
+    }
+
+    function onPointerCancel(event: PointerEvent) {
+      endPan(event)
+      if (event.pointerId === tapPointerId) {
+        tapPointerId = null
+        tapMoved = false
+      }
+    }
+
     function onTouchStart(event: TouchEvent) {
       if (event.touches.length !== 2) {
         return
       }
       panning = false
       panPointerId = null
+      tapPointerId = null
+      tapMoved = true
+      pinchActive = true
       pinchStartDistance = touchDistance(event.touches[0], event.touches[1])
       pinchStartCamera = { ...cameraRef.current }
       const mid = touchMidpoint(event.touches[0], event.touches[1])
@@ -179,14 +225,15 @@ export function useSkyCameraGestures({
     function onTouchEnd(event: TouchEvent) {
       if (event.touches.length < 2) {
         pinchStartDistance = 0
+        pinchActive = false
       }
     }
 
     target.addEventListener('wheel', onWheel, { passive: false })
     target.addEventListener('pointerdown', onPointerDown)
     target.addEventListener('pointermove', onPointerMove)
-    target.addEventListener('pointerup', endPan)
-    target.addEventListener('pointercancel', endPan)
+    target.addEventListener('pointerup', onPointerUp)
+    target.addEventListener('pointercancel', onPointerCancel)
     target.addEventListener('touchstart', onTouchStart, { passive: true })
     target.addEventListener('touchmove', onTouchMove, { passive: false })
     target.addEventListener('touchend', onTouchEnd)
@@ -196,8 +243,8 @@ export function useSkyCameraGestures({
       target.removeEventListener('wheel', onWheel)
       target.removeEventListener('pointerdown', onPointerDown)
       target.removeEventListener('pointermove', onPointerMove)
-      target.removeEventListener('pointerup', endPan)
-      target.removeEventListener('pointercancel', endPan)
+      target.removeEventListener('pointerup', onPointerUp)
+      target.removeEventListener('pointercancel', onPointerCancel)
       target.removeEventListener('touchstart', onTouchStart)
       target.removeEventListener('touchmove', onTouchMove)
       target.removeEventListener('touchend', onTouchEnd)
