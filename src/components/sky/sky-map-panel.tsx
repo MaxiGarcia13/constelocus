@@ -162,40 +162,89 @@ export function SkyMapPanel({
     onTap: handleSkyTap,
   })
 
-  const zoomControls = (
-    <div className="flex items-center gap-1">
-      <button
-        type="button"
-        aria-label="Zoom out"
-        className="flex size-8 items-center justify-center rounded-full bg-surface-dim/70 text-on-surface backdrop-blur-sm hover:text-primary"
-        onClick={() => setZoom(stepSkyZoom(display.zoom, -1))}
-      >
-        <span className="material-symbols-outlined text-base" aria-hidden>remove</span>
-      </button>
-      <button
-        type="button"
-        aria-label="Zoom in"
-        className="flex size-8 items-center justify-center rounded-full bg-surface-dim/70 text-on-surface backdrop-blur-sm hover:text-primary"
-        onClick={() => setZoom(stepSkyZoom(display.zoom, 1))}
-      >
-        <span className="material-symbols-outlined text-base" aria-hidden>add</span>
-      </button>
-    </div>
-  )
-
   return (
     <SurfacePanel
       tone="lowest"
       framed={false}
       className="relative flex min-h-0 flex-1 flex-col overflow-hidden lg:gap-4 lg:rounded-md lg:border lg:border-outline-variant lg:p-4"
     >
-      <div className="hidden shrink-0 items-center gap-2 lg:flex">
-        <span className="material-symbols-outlined text-primary" aria-hidden>
-          explore
-        </span>
-        <p className="font-display text-sm font-semibold text-on-surface">
-          {`Sky Map · ${visibleCount} visible`}
-        </p>
+      <div
+        className="flex shrink-0 flex-col gap-2 px-2 pt-2 lg:flex-row lg:items-center lg:justify-between lg:px-0 lg:pt-0"
+        ref={layersRef}
+      >
+        <div className="flex min-w-0 items-center gap-2">
+          <span className="material-symbols-outlined shrink-0 text-primary" aria-hidden>
+            explore
+          </span>
+          <p className="truncate font-display text-sm font-semibold text-on-surface">
+            {`Sky Map · ${visibleCount} visible`}
+          </p>
+        </div>
+        <div className="flex shrink-0 items-center gap-1.5">
+          <span className="font-mono text-xs tabular-nums text-on-surface-variant">
+            {display.zoom.toFixed(1)}
+            x
+          </span>
+          <button
+            type="button"
+            aria-label="Reset view"
+            className="rounded px-2 py-1 text-xs font-semibold text-on-surface-variant hover:text-primary"
+            onClick={resetCamera}
+          >
+            Reset
+          </button>
+          <button
+            type="button"
+            aria-label="Zoom out"
+            className="flex size-8 items-center justify-center rounded-full text-on-surface hover:bg-surface-container-high hover:text-primary"
+            onClick={() => setZoom(stepSkyZoom(display.zoom, -1))}
+          >
+            <span className="material-symbols-outlined text-base" aria-hidden>remove</span>
+          </button>
+          <button
+            type="button"
+            aria-label="Zoom in"
+            className="flex size-8 items-center justify-center rounded-full text-on-surface hover:bg-surface-container-high hover:text-primary"
+            onClick={() => setZoom(stepSkyZoom(display.zoom, 1))}
+          >
+            <span className="material-symbols-outlined text-base" aria-hidden>add</span>
+          </button>
+          <div className="relative">
+            <button
+              type="button"
+              aria-expanded={layersOpen}
+              aria-label="Map layers"
+              className="flex size-8 items-center justify-center rounded-full text-on-surface hover:bg-surface-container-high hover:text-primary"
+              onClick={() => setLayersOpen((open) => !open)}
+            >
+              <span className="material-symbols-outlined text-base" aria-hidden>layers</span>
+            </button>
+            {layersOpen
+              ? (
+                  <div className="absolute top-full right-0 z-10 mt-1 flex w-36 flex-col gap-2 rounded-md bg-surface-container-high p-2 shadow-lg">
+                    <MapToggle
+                      label="Lines"
+                      wide
+                      active={display.showLines}
+                      onClick={() => patch({ showLines: !display.showLines })}
+                    />
+                    <MapToggle
+                      label="Labels"
+                      wide
+                      active={display.showLabels}
+                      onClick={() => patch({ showLabels: !display.showLabels })}
+                    />
+                    <MapToggle
+                      label="Grid"
+                      wide
+                      active={display.showAltGrid}
+                      onClick={() => patch({ showAltGrid: !display.showAltGrid })}
+                    />
+                  </div>
+                )
+              : null}
+          </div>
+        </div>
       </div>
 
       <div
@@ -209,64 +258,6 @@ export function SkyMapPanel({
           headingDegrees={headingDegrees}
           display={display}
         />
-
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-start justify-between gap-2 p-2">
-          <p className="rounded-full bg-surface-dim/70 px-2 py-1 font-mono text-xs tabular-nums text-on-surface-variant backdrop-blur-sm lg:hidden">
-            {visibleCount}
-            {' '}
-            visible
-          </p>
-          <div className="pointer-events-auto ml-auto flex items-center gap-1.5" ref={layersRef}>
-            <span className="min-w-10 text-center font-mono text-xs tabular-nums text-on-surface-variant">
-              {display.zoom.toFixed(1)}
-              x
-            </span>
-            <button
-              type="button"
-              aria-label="Reset view"
-              className="rounded px-2 py-1 text-xs font-semibold text-on-surface-variant hover:text-primary"
-              onClick={resetCamera}
-            >
-              Reset
-            </button>
-            {zoomControls}
-            <div className="relative">
-              <button
-                type="button"
-                aria-expanded={layersOpen}
-                aria-label="Map layers"
-                className="flex size-8 items-center justify-center rounded-full bg-surface-dim/70 text-on-surface backdrop-blur-sm"
-                onClick={() => setLayersOpen((open) => !open)}
-              >
-                <span className="material-symbols-outlined text-base" aria-hidden>layers</span>
-              </button>
-              {layersOpen
-                ? (
-                    <div className="absolute top-full right-0 z-10 mt-1 flex w-36 flex-col gap-2 rounded-md bg-surface-dim/90 p-2 shadow-lg backdrop-blur-md">
-                      <MapToggle
-                        label="Lines"
-                        wide
-                        active={display.showLines}
-                        onClick={() => patch({ showLines: !display.showLines })}
-                      />
-                      <MapToggle
-                        label="Labels"
-                        wide
-                        active={display.showLabels}
-                        onClick={() => patch({ showLabels: !display.showLabels })}
-                      />
-                      <MapToggle
-                        label="Grid"
-                        wide
-                        active={display.showAltGrid}
-                        onClick={() => patch({ showAltGrid: !display.showAltGrid })}
-                      />
-                    </div>
-                  )
-                : null}
-            </div>
-          </div>
-        </div>
 
         {dock}
       </div>
