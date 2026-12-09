@@ -1,0 +1,35 @@
+---
+description: src folder roles (domain, data, components, hooks, lib)
+globs: src/**
+alwaysApply: false
+---
+
+# App folder layout
+
+Under `src/`:
+
+| Folder | Put here | Not here |
+| -------- | -------- | -------- |
+| `domain/` | Astronomy transforms, visibility, “where to look” copy, domain types | React components, hooks, canvas drawing |
+| `data/` | Star/constellation catalogs and catalog types | Business rules, UI |
+| `components/` | Feature UI and screens | Astronomy math, catalog loading orchestration that belongs in hooks |
+| `components/ui/` | Glass primitives and shared controls | Feature-specific screens |
+| `hooks/` | Location, time scrub, selection, React state wiring | Pure domain transforms |
+| `lib/` | Domain-agnostic helpers (`cn`, formatting) | Visibility rules, RA/Dec math |
+
+```text
+// ❌ BAD — domain logic in lib
+src/lib/group-visible-constellations.ts
+
+// ✅ GOOD — domain owns business logic
+src/domain/visibility.ts
+
+// ❌ BAD — React in domain
+src/domain/use-observer.ts
+
+// ✅ GOOD — hooks wire React; domain stays pure
+src/hooks/use-observer.ts
+src/domain/observe.ts
+```
+
+Import from `@/domain/...`, `@/data/...`, `@/hooks/...`, `@/lib/...`. Domain must not import React, hooks, or components. Keep `lib` thin.

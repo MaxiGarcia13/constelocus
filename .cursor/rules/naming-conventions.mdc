@@ -1,0 +1,28 @@
+---
+description: File and identifier naming conventions
+alwaysApply: true
+---
+
+# Naming conventions
+
+- **Files and folders**: kebab-case (`sky-canvas.tsx`, `constellation-list.tsx`, `observe.ts`)
+- **React components**: PascalCase exports from kebab-case files (`export function SkyCanvas`)
+- **Functions and local/const variables**: camelCase (`getAltitude`, `isAboveHorizon`)
+- **Global constants**: UPPER_SNAKE_CASE (`MAX_STAR_MAGNITUDE`, `DEFAULT_LATITUDE`)
+- **Names must be descriptive**: prefer clear intent over abbreviations or vague names (`data`, `temp`, `handle`, `fn`)
+
+```typescript
+// ❌ BAD
+const MaxStarMag = 3;
+const d = fetch();
+function Get_Altitude() {}
+function doStuff(x) {}
+// file: SkyCanvas.tsx
+
+// ✅ GOOD
+const MAX_STAR_MAGNITUDE = 5;
+const starCatalog = fetch();
+function getAltitude() {}
+function parseVisibility(altitude) {}
+// file: sky-canvas.tsx
+```

@@ -1,0 +1,33 @@
+---
+description: Night-sky theme and glass overlay conventions
+alwaysApply: true
+---
+
+# UI theme
+
+## Look
+
+- Deep near-black night background for the sky (not flat mid-gray)
+- Soft amber or warm-red accents for night-vision-friendly chrome
+- Define colors as CSS variables; map Tailwind utilities to those tokens
+- Avoid purple/indigo gradient themes, heavy glow effects, and bright white UI
+
+## Glass
+
+Use glass only for overlays and controls that sit on the sky:
+
+- Translucent background (`bg-*/40` or token equivalent)
+- `backdrop-blur`
+- Subtle border; default `rounded-xl`
+
+Typical glass surfaces: search, constellation detail, location picker, time scrubber.
+
+## Sky map
+
+- Full-bleed visual plane — not inset, not a glass card, not a rounded media tile
+- Labels and constellation lines stay on the canvas; chrome floats above
+
+## Do not
+
+- Put stats strips, promo chips, or card grids in the first viewport
+- Use high-glare whites or saturated blues that wash out dark-adapted eyes

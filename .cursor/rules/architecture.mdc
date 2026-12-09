@@ -1,0 +1,33 @@
+---
+description: Constelocus app stack, boundaries, and client-side astronomy rules
+alwaysApply: true
+---
+
+# Architecture
+
+## Stack
+
+- Single Vite web app at the repo root (React + TypeScript + Tailwind CSS)
+- Astronomy and catalogs run entirely in the browser for v1 — no backend required
+- UI chrome uses glass panels; the sky map itself is full-bleed canvas (not a glass card)
+
+## Boundaries
+
+- **Domain (`src/domain/`)** — RA/Dec → altitude/azimuth, projection, visibility, “where to look” copy. No React imports.
+- **Data (`src/data/`)** — Static star and constellation catalogs and their types
+- **Components (`src/components/`)** — Presentational UI and feature screens; call domain via hooks or pure imports
+- **Hooks (`src/hooks/`)** — Location, time scrub, selection, and other React state wiring
+- **Lib (`src/lib/`)** — Thin, domain-agnostic helpers (`cn`, formatting)
+
+## Do not
+
+- Put astronomy math or visibility rules inside canvas or panel components
+- Mix canvas rendering, domain transforms, and overlay UI in one file
+- Invent a backend, IPC bridge, or Electron shell for v1
+- Use Vue, Electron, or monorepo `packages/*` layouts from other projects
+- Treat the sky map as a card — overlays float on top of the full-bleed sky
+
+## Testing
+
+- Prefer Vitest unit tests for `src/domain/` (observe, visibility, directions, projection)
+- Skip canvas pixel tests and pure presentational chrome unless behavior is non-trivial
