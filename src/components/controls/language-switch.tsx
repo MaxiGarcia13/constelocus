@@ -17,7 +17,7 @@ export function LanguageSwitch({ className }: { className?: string }) {
       role="group"
       aria-label={t('language.selector')}
       className={cn(
-        'inline-flex items-center rounded-full border border-outline-variant bg-surface-container-low p-0.5',
+        'inline-flex w-fit items-center rounded-full border border-outline-variant bg-surface-container-low p-0.5',
         className,
       )}
     >
@@ -30,7 +30,7 @@ export function LanguageSwitch({ className }: { className?: string }) {
             aria-label={t(option.ariaKey)}
             aria-pressed={selected}
             className={cn(
-              'rounded-full px-2 py-1 font-mono text-xs font-semibold tracking-wide transition',
+              'cursor-pointer rounded-full px-4 py-1 font-mono text-xs font-semibold tracking-wide transition',
               selected
                 ? 'bg-primary text-on-primary'
                 : 'text-on-surface-variant hover:text-on-surface',

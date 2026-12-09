@@ -64,6 +64,16 @@
     box-sizing: border-box;
   }
 
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  summary {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
   * {
     scrollbar-width: thin;
     scrollbar-color: rgb(166 139 133 / 0.45) transparent;

@@ -7,19 +7,48 @@ import {
 
 export type CompassStatus = 'idle' | 'pending' | 'active' | 'denied' | 'unavailable';
 
+const COMPASS_PREF_KEY = 'constelocus.compass.enabled';
+
 type DeviceOrientationConstructor = typeof DeviceOrientationEvent & {
   requestPermission?: () => Promise<'granted' | 'denied' | 'default'>;
 };
+
+function readPreferredEnabled(): boolean {
+  try {
+    return localStorage.getItem(COMPASS_PREF_KEY) !== 'false';
+  } catch {
+    return true;
+  }
+}
+
+function writePreferredEnabled(value: boolean) {
+  try {
+    localStorage.setItem(COMPASS_PREF_KEY, value ? 'true' : 'false');
+  } catch {
+    // Private mode / blocked storage — preference stays in memory only.
+  }
+}
+
+function requiresOrientationPermission(): boolean {
+  if (typeof DeviceOrientationEvent === 'undefined') {
+    return false;
+  }
+  const Orientation = DeviceOrientationEvent as DeviceOrientationConstructor;
+  return typeof Orientation.requestPermission === 'function';
+}
 
 export function useDeviceHeading() {
   const supported = canUseDeviceOrientation();
   const [enabled, setEnabled] = useState(false);
   const [status, setStatus] = useState<CompassStatus>('idle');
   const [headingDegrees, setHeadingDegrees] = useState<number | null>(null);
+  const [preferred, setPreferred] = useState(true);
   const smoothedRef = useRef<number | null>(null);
   const receivedRef = useRef(false);
 
   const disable = useCallback(() => {
+    writePreferredEnabled(false);
+    setPreferred(false);
     setEnabled(false);
     setStatus('idle');
     setHeadingDegrees(null);
@@ -52,6 +81,8 @@ export function useDeviceHeading() {
       }
     }
 
+    writePreferredEnabled(true);
+    setPreferred(true);
     setEnabled(true);
     setStatus('active');
 
@@ -63,6 +94,26 @@ export function useDeviceHeading() {
       }
     }, 2500);
   }, [supported]);
+
+  useEffect(() => {
+    if (!supported) {
+      setStatus('unavailable');
+      return;
+    }
+
+    const wantsCompass = readPreferredEnabled();
+    setPreferred(wantsCompass);
+    if (!wantsCompass) {
+      return;
+    }
+
+    // iOS requires a user gesture for requestPermission — wait for settings toggle.
+    if (requiresOrientationPermission()) {
+      return;
+    }
+
+    void enable();
+  }, [supported, enable]);
 
   useEffect(() => {
     if (!enabled) {
@@ -90,13 +141,18 @@ export function useDeviceHeading() {
     };
   }, [enabled]);
 
+  const active = enabled && status === 'active';
+
   return {
     supported,
-    enabled: enabled && status === 'active',
+    enabled: active,
+    preferred,
     status,
-    headingDegrees: enabled && status === 'active'
+    headingDegrees: active
       ? headingDegrees
       : null,
+    needsGesture: supported && preferred && !active && requiresOrientationPermission()
+      && status !== 'denied' && status !== 'unavailable',
     enable,
     disable,
     toggle: () => {

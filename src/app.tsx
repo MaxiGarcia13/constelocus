@@ -1,6 +1,6 @@
 import type { SkyMapDisplayOptions } from '@/components/sky/sky-canvas';
 import { useMemo, useState } from 'react';
-import { LocationModal } from '@/components/controls/location-modal';
+import { SettingsModal } from '@/components/controls/settings-modal';
 import { TimeScrubber } from '@/components/controls/time-scrubber';
 import { AppHeader } from '@/components/layout/app-header';
 import { ExplorePanels } from '@/components/layout/explore-panels';
@@ -30,7 +30,7 @@ export function App() {
   const { date, offsetMinutes, setOffsetMinutes, resetToNow, jumpToDate, isNow } = useSkyTime();
   const compass = useDeviceHeading();
   const [selectedConstellationId, setSelectedConstellationId] = useState<string | null>(null);
-  const [locationOpen, setLocationOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [exploreOpen, setExploreOpen] = useState(false);
   const [display, setDisplay] = useState<SkyMapDisplayOptions>(DEFAULT_DISPLAY);
 
@@ -99,13 +99,7 @@ export function App() {
         label={label}
         source={source}
         coordSummary={coordSummary}
-        onOpenLocation={() => setLocationOpen(true)}
-        onDetectLocation={requestLocation}
-        compass={{
-          supported: compass.supported,
-          enabled: compass.enabled,
-          toggle: compass.toggle,
-        }}
+        onOpenSettings={() => setSettingsOpen(true)}
       />
 
       <main className="relative mx-auto flex min-h-0 w-full max-w-7xl flex-1 overflow-hidden bg-surface-dim lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-4 lg:bg-transparent lg:p-4">
@@ -159,14 +153,22 @@ export function App() {
         </MobileExploreAside>
       </main>
 
-      <LocationModal
-        open={locationOpen}
-        onClose={() => setLocationOpen(false)}
+      <SettingsModal
+        open={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
         label={label}
         source={source}
         geoError={geoError}
         onSelect={setManual}
         onDetectLocation={requestLocation}
+        compass={{
+          supported: compass.supported,
+          enabled: compass.enabled,
+          status: compass.status,
+          headingDegrees: compass.headingDegrees,
+          needsGesture: compass.needsGesture,
+          toggle: compass.toggle,
+        }}
       />
     </div>
   );

@@ -8,8 +8,11 @@
   },
   "header": {
     "locationAria": "Location: {{label}}",
-    "detectLocation": "Detect current location",
-    "toggleCompass": "Toggle compass"
+    "openSettings": "Open settings"
+  },
+  "settings": {
+    "title": "Settings",
+    "close": "Close"
   },
   "location": {
     "yourLocation": "Your location",
@@ -131,9 +134,11 @@
     "compassHeading": "Compass · {{degrees}}°",
     "chartNorthUp": "Chart · N up",
     "chart": "Chart",
+    "allow": "Allow",
     "pending": "Waiting for compass…",
     "denied": "Compass permission denied",
     "unavailable": "No compass on this device",
+    "needsGesture": "Tap Allow to use the device compass",
     "enabled": "Map rotates with the phone",
     "disabled": "Keep north at the top"
   }

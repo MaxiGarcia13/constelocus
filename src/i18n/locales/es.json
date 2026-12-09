@@ -8,8 +8,11 @@
   },
   "header": {
     "locationAria": "Ubicación: {{label}}",
-    "detectLocation": "Detectar ubicación actual",
-    "toggleCompass": "Alternar brújula"
+    "openSettings": "Abrir ajustes"
+  },
+  "settings": {
+    "title": "Ajustes",
+    "close": "Cerrar"
   },
   "location": {
     "yourLocation": "Tu ubicación",
@@ -131,9 +134,11 @@
     "compassHeading": "Brújula · {{degrees}}°",
     "chartNorthUp": "Carta · N arriba",
     "chart": "Carta",
+    "allow": "Permitir",
     "pending": "Esperando la brújula…",
     "denied": "Permiso de brújula denegado",
     "unavailable": "No hay brújula en este dispositivo",
+    "needsGesture": "Pulsa Permitir para usar la brújula del dispositivo",
     "enabled": "El mapa gira con el teléfono",
     "disabled": "Mantén el norte arriba"
   }
