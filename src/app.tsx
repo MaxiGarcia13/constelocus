@@ -19,7 +19,7 @@ import { cn } from '@/lib/cn'
 const DEFAULT_DISPLAY: SkyMapDisplayOptions = {
   showLines: true,
   showLabels: true,
-  showAltGrid: false,
+  showAltGrid: true,
   zoom: 1,
   panX: 0,
   panY: 0,

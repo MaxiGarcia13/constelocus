@@ -24,10 +24,12 @@ function MapToggle({
   label,
   active,
   onClick,
+  wide = false,
 }: {
   label: string
   active: boolean
   onClick: () => void
+  wide?: boolean
 }) {
   return (
     <button
@@ -36,6 +38,7 @@ function MapToggle({
       onClick={onClick}
       className={cn(
         'rounded px-2 py-1 text-xs font-semibold transition-colors duration-100',
+        wide && 'w-full min-w-28 px-4 py-2 text-left',
         active
           ? 'bg-primary text-on-primary'
           : 'bg-surface-container-high text-on-surface-variant hover:text-on-surface',
@@ -73,9 +76,9 @@ export function SkyMapPanel({
       horizonRadiusRef.current = Math.max(36, Math.min(rect.width, rect.height) / 2 - CARDINAL_EDGE_PAD)
     }
     updateRadius()
-    const observer = new ResizeObserver(updateRadius)
-    observer.observe(node)
-    return () => observer.disconnect()
+    const resizeObserver = new ResizeObserver(updateRadius)
+    resizeObserver.observe(node)
+    return () => resizeObserver.disconnect()
   }, [])
 
   useEffect(() => {
@@ -150,52 +153,18 @@ export function SkyMapPanel({
       framed={false}
       className="relative flex min-h-0 flex-1 flex-col overflow-hidden lg:gap-4 lg:rounded-md lg:border lg:border-outline-variant lg:p-4"
     >
-      <div className="hidden shrink-0 items-center justify-between gap-2 lg:flex">
-        <div className="flex items-center gap-2">
-          <span className="material-symbols-outlined text-primary" aria-hidden>
-            explore
+      <div className="hidden shrink-0 items-center gap-2 lg:flex">
+        <span className="material-symbols-outlined text-primary" aria-hidden>
+          explore
+        </span>
+        <p className="font-display text-sm font-semibold text-on-surface">
+          Sky Map
+          <span className="ml-2 font-mono text-xs font-normal tabular-nums text-on-surface-variant">
+            {visibleCount}
+            {' '}
+            visible
           </span>
-          <p className="font-display text-sm font-semibold text-on-surface">
-            Sky Map
-            <span className="ml-2 font-mono text-xs font-normal tabular-nums text-on-surface-variant">
-              {visibleCount}
-              {' '}
-              visible
-            </span>
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <MapToggle
-            label="Lines"
-            active={display.showLines}
-            onClick={() => patch({ showLines: !display.showLines })}
-          />
-          <MapToggle
-            label="Labels"
-            active={display.showLabels}
-            onClick={() => patch({ showLabels: !display.showLabels })}
-          />
-          <MapToggle
-            label="Grid"
-            active={display.showAltGrid}
-            onClick={() => patch({ showAltGrid: !display.showAltGrid })}
-          />
-          <div className="ml-2 flex items-center gap-2 border-l border-outline-variant pl-2">
-            {zoomControls}
-            <span className="min-w-10 text-center font-mono text-xs tabular-nums text-on-surface-variant">
-              {display.zoom.toFixed(1)}
-              x
-            </span>
-            <button
-              type="button"
-              aria-label="Reset view"
-              className="rounded px-2 py-1 text-xs font-semibold text-on-surface-variant hover:text-primary"
-              onClick={resetCamera}
-            >
-              Reset
-            </button>
-          </div>
-        </div>
+        </p>
       </div>
 
       <div
@@ -210,13 +179,26 @@ export function SkyMapPanel({
           display={display}
         />
 
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-start justify-between gap-2 p-2 lg:hidden">
-          <p className="pointer-events-none rounded-full bg-surface-dim/70 px-2 py-1 font-mono text-xs tabular-nums text-on-surface-variant backdrop-blur-sm">
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-start justify-between gap-2 p-2">
+          <p className="rounded-full bg-surface-dim/70 px-2 py-1 font-mono text-xs tabular-nums text-on-surface-variant backdrop-blur-sm lg:hidden">
             {visibleCount}
             {' '}
             visible
           </p>
-          <div className="pointer-events-auto flex items-center gap-1" ref={layersRef}>
+          <div className="pointer-events-auto ml-auto flex items-center gap-1.5" ref={layersRef}>
+            <span className="min-w-10 text-center font-mono text-xs tabular-nums text-on-surface-variant">
+              {display.zoom.toFixed(1)}
+              x
+            </span>
+            <button
+              type="button"
+              aria-label="Reset view"
+              className="rounded px-2 py-1 text-xs font-semibold text-on-surface-variant hover:text-primary"
+              onClick={resetCamera}
+            >
+              Reset
+            </button>
+            {zoomControls}
             <div className="relative">
               <button
                 type="button"
@@ -229,34 +211,29 @@ export function SkyMapPanel({
               </button>
               {layersOpen
                 ? (
-                    <div className="absolute top-full right-0 z-10 mt-1 flex flex-col gap-1 rounded-md bg-surface-dim/90 p-2 shadow-lg backdrop-blur-md">
+                    <div className="absolute top-full right-0 z-10 mt-1 flex w-36 flex-col gap-2 rounded-md bg-surface-dim/90 p-2 shadow-lg backdrop-blur-md">
                       <MapToggle
                         label="Lines"
+                        wide
                         active={display.showLines}
                         onClick={() => patch({ showLines: !display.showLines })}
                       />
                       <MapToggle
                         label="Labels"
+                        wide
                         active={display.showLabels}
                         onClick={() => patch({ showLabels: !display.showLabels })}
                       />
                       <MapToggle
                         label="Grid"
+                        wide
                         active={display.showAltGrid}
                         onClick={() => patch({ showAltGrid: !display.showAltGrid })}
                       />
-                      <button
-                        type="button"
-                        className="rounded px-2 py-1 text-xs font-semibold text-on-surface-variant hover:text-primary"
-                        onClick={resetCamera}
-                      >
-                        Reset view
-                      </button>
                     </div>
                   )
                 : null}
             </div>
-            {zoomControls}
           </div>
         </div>
 
