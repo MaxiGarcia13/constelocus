@@ -8,6 +8,7 @@ import { SurfacePanel } from '@/components/ui/surface-panel';
 import { EMPTY_INSETS, minVisibleAltitude } from '@/domain/project';
 import { hitTestConstellation } from '@/domain/sky-hit';
 import { buildSkyModel } from '@/domain/sky-model';
+import { useAnimatedOffset } from '@/hooks/use-animated-offset';
 import { useSkyCameraGestures } from '@/hooks/use-sky-camera-gestures';
 import { useSkySpin } from '@/hooks/use-sky-spin';
 import { cn } from '@/lib/cn';
@@ -77,13 +78,15 @@ export function SkyMapPanel({
   const [layersOpen, setLayersOpen] = useState(false);
   const layersRef = useRef<HTMLDivElement>(null);
   const previewRef = useRef<HTMLDivElement>(null);
+  const animatedOffsetMinutes = useAnimatedOffset(offsetMinutes);
+  const skyDate = new Date(date.getTime() + (animatedOffsetMinutes - offsetMinutes) * 60_000);
   const displayRef = useRef(display);
   const selectRef = useRef(onSelectConstellation);
-  const skyRef = useRef({ observer, date, headingDegrees });
+  const skyRef = useRef({ observer, date: skyDate, headingDegrees });
   const horizonRadiusRef = useRef(100);
   displayRef.current = display;
   selectRef.current = onSelectConstellation;
-  skyRef.current = { observer, date, headingDegrees };
+  skyRef.current = { observer, date: skyDate, headingDegrees };
 
   useEffect(() => {
     const node = previewRef.current;
@@ -280,7 +283,7 @@ export function SkyMapPanel({
       >
         <SkyCanvas
           observer={observer}
-          date={date}
+          date={skyDate}
           selectedConstellationId={selectedConstellationId}
           headingDegrees={headingDegrees}
           display={display}
