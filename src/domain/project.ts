@@ -46,12 +46,22 @@ export function createProjectionFrame(
   };
 }
 
+// Stereographic radius at 0.7x zoom reaches about -20°; keep headroom for stars near the viewport edge.
+export const BELOW_HORIZON_MIN_ALTITUDE = -30;
+
+export function minVisibleAltitude(zoom: number): number {
+  return zoom < 1
+    ? BELOW_HORIZON_MIN_ALTITUDE
+    : 0;
+}
+
 export function projectHorizontal(
   coords: HorizontalCoords,
   frame: ProjectionFrame,
   headingDegrees = 0,
+  minAltitudeDegrees = 0,
 ): Point2D | null {
-  if (coords.altitudeDegrees < 0) {
+  if (coords.altitudeDegrees < minAltitudeDegrees) {
     return null;
   }
 

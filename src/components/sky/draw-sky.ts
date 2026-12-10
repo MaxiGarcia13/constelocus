@@ -1,5 +1,6 @@
 import type { SkyModel } from '@/domain/sky-model';
 import type { SkyCamera } from '@/lib/sky-zoom';
+import { drawConstellationLines, drawStarDots } from '@/components/sky/draw-sky-objects';
 import { constellationsById } from '@/data/constellations';
 import { DEG_TO_RAD } from '@/domain/angles';
 import { screenAzimuth } from '@/domain/heading';
@@ -16,6 +17,9 @@ const ALT_GRID_DEGREES = [30, 60];
 const FREE_LABEL_MAX_MAGNITUDE = 2;
 const MAX_FREE_STAR_LABELS = 10;
 const ALWAYS_LABEL_STAR_IDS = new Set(['alp-umi']);
+const BELOW_HORIZON_ALPHA = 0.35;
+const GROUND_FILL = 'rgba(12, 7, 6, 0.55)';
+const RIM_STROKE = 'rgba(87, 66, 61, 0.9)';
 
 export type CardinalLabels = Record<(typeof CARDINAL_AZIMUTHS)[number]['key'], string>;
 
@@ -35,8 +39,55 @@ export interface DrawSkyOptions {
   constellationLabel?: string | null;
 }
 
-function starRadius(magnitude: number, zoom: number): number {
-  return Math.max(0.8, 3.6 - magnitude * 0.55) * Math.sqrt(zoom);
+interface Circle {
+  x: number;
+  y: number;
+  radius: number;
+}
+
+function circlePath(ctx: CanvasRenderingContext2D, { x, y, radius }: Circle): void {
+  ctx.moveTo(x + radius, y);
+  ctx.arc(x, y, radius, 0, Math.PI * 2);
+}
+
+function freeStarLabelIds(
+  model: SkyModel,
+  selectedMembers: Set<string>,
+  brightestSelectedId: string | undefined,
+): Set<string> {
+  const ids = new Set(
+    model.projectedStars
+      .filter((item) => {
+        if (item.altitudeDegrees < 0) {
+          return false;
+        }
+        if (ALWAYS_LABEL_STAR_IDS.has(item.star.id)) {
+          return true;
+        }
+        if (selectedMembers.has(item.star.id)) {
+          return false;
+        }
+        return item.star.magnitude <= FREE_LABEL_MAX_MAGNITUDE;
+      })
+      .sort((left, right) => {
+        const leftPriority = ALWAYS_LABEL_STAR_IDS.has(left.star.id)
+          ? 0
+          : 1;
+        const rightPriority = ALWAYS_LABEL_STAR_IDS.has(right.star.id)
+          ? 0
+          : 1;
+        if (leftPriority !== rightPriority) {
+          return leftPriority - rightPriority;
+        }
+        return left.star.magnitude - right.star.magnitude;
+      })
+      .slice(0, MAX_FREE_STAR_LABELS)
+      .map((item) => item.star.id),
+  );
+  if (brightestSelectedId) {
+    ids.add(brightestSelectedId);
+  }
+  return ids;
 }
 
 export function drawSky(
@@ -57,12 +108,20 @@ export function drawSky(
     cardinalLabels = { n: 'N', e: 'E', s: 'S', w: 'W' },
   }: DrawSkyOptions,
 ): void {
-  const { frame, projectedStars, lines } = model;
+  const { frame, projectedStars } = model;
   const selectedMembers = new Set(
     selectedConstellationId
       ? (constellationsById[selectedConstellationId]?.memberStarIds ?? [])
       : [],
   );
+  const objectStyle = { fog, line, highlight };
+  const viewport: Circle = { x: frame.centerX, y: frame.centerY, radius: frame.radius };
+  const horizon: Circle = {
+    x: frame.centerX + camera.panX,
+    y: frame.centerY + camera.panY,
+    radius: frame.radius * camera.zoom,
+  };
+  const showsBelowHorizon = horizon.radius < viewport.radius;
 
   ctx.clearRect(0, 0, frame.width, frame.height);
 
@@ -82,8 +141,16 @@ export function drawSky(
 
   ctx.save();
   ctx.beginPath();
-  ctx.arc(frame.centerX, frame.centerY, frame.radius, 0, Math.PI * 2);
+  circlePath(ctx, viewport);
   ctx.clip();
+
+  if (showsBelowHorizon) {
+    ctx.beginPath();
+    circlePath(ctx, viewport);
+    circlePath(ctx, horizon);
+    ctx.fillStyle = GROUND_FILL;
+    ctx.fill('evenodd');
+  }
 
   if (showAltGrid) {
     for (const altitude of ALT_GRID_DEGREES) {
@@ -93,61 +160,41 @@ export function drawSky(
         continue;
       }
       ctx.beginPath();
-      ctx.arc(
-        frame.centerX + camera.panX,
-        frame.centerY + camera.panY,
-        r * camera.zoom,
-        0,
-        Math.PI * 2,
-      );
+      ctx.arc(horizon.x, horizon.y, r * camera.zoom, 0, Math.PI * 2);
       ctx.strokeStyle = 'rgba(166, 139, 133, 0.28)';
       ctx.lineWidth = 1;
       ctx.stroke();
     }
   }
 
+  ctx.save();
+  ctx.beginPath();
+  circlePath(ctx, horizon);
+  ctx.clip();
   if (showLines) {
-    for (const segment of lines) {
-      const from = mapSkyPoint(segment.from.x, segment.from.y, frame.centerX, frame.centerY, camera);
-      const to = mapSkyPoint(segment.to.x, segment.to.y, frame.centerX, frame.centerY, camera);
-      const selected = segment.constellationId === selectedConstellationId;
-      ctx.beginPath();
-      ctx.moveTo(from.x, from.y);
-      ctx.lineTo(to.x, to.y);
-      ctx.strokeStyle = selected ? highlight : line;
-      ctx.lineWidth = selected ? 2 : 1;
-      ctx.stroke();
+    drawConstellationLines(ctx, model, camera, selectedConstellationId, objectStyle);
+  }
+  drawStarDots(ctx, model, camera, selectedMembers, objectStyle);
+  ctx.restore();
+
+  if (showsBelowHorizon) {
+    ctx.save();
+    ctx.beginPath();
+    circlePath(ctx, viewport);
+    circlePath(ctx, horizon);
+    ctx.clip('evenodd');
+    ctx.globalAlpha = BELOW_HORIZON_ALPHA;
+    if (showLines) {
+      drawConstellationLines(ctx, model, camera, selectedConstellationId, objectStyle);
     }
+    drawStarDots(ctx, model, camera, selectedMembers, objectStyle);
+    ctx.restore();
   }
 
   const brightestSelectedId = selectedConstellationId
     ? constellationsById[selectedConstellationId]?.brightestStarId
     : undefined;
-  const freeLabelIds = new Set(
-    projectedStars
-      .filter((item) => {
-        if (ALWAYS_LABEL_STAR_IDS.has(item.star.id)) {
-          return true;
-        }
-        if (selectedMembers.has(item.star.id)) {
-          return false;
-        }
-        return item.star.magnitude <= FREE_LABEL_MAX_MAGNITUDE;
-      })
-      .sort((left, right) => {
-        const leftPriority = ALWAYS_LABEL_STAR_IDS.has(left.star.id) ? 0 : 1;
-        const rightPriority = ALWAYS_LABEL_STAR_IDS.has(right.star.id) ? 0 : 1;
-        if (leftPriority !== rightPriority) {
-          return leftPriority - rightPriority;
-        }
-        return left.star.magnitude - right.star.magnitude;
-      })
-      .slice(0, MAX_FREE_STAR_LABELS)
-      .map((item) => item.star.id),
-  );
-  if (brightestSelectedId) {
-    freeLabelIds.add(brightestSelectedId);
-  }
+  const labelIds = freeStarLabelIds(model, selectedMembers, brightestSelectedId);
 
   const mappedSelected: Array<{ x: number; y: number }> = [];
   for (const item of projectedStars) {
@@ -156,13 +203,7 @@ export function drawSky(
     if (selected) {
       mappedSelected.push(point);
     }
-    const radius = starRadius(item.star.magnitude, camera.zoom) * (selected ? 1.35 : 1);
-    ctx.beginPath();
-    ctx.arc(point.x, point.y, radius, 0, Math.PI * 2);
-    ctx.fillStyle = selected ? highlight : fog;
-    ctx.fill();
-
-    if (showLabels && freeLabelIds.has(item.star.id)) {
+    if (showLabels && labelIds.has(item.star.id) && item.altitudeDegrees >= 0) {
       ctx.fillStyle = selected ? highlight : accent;
       ctx.font = '500 11px Commissioner, sans-serif';
       ctx.textAlign = 'left';
@@ -189,14 +230,23 @@ export function drawSky(
   ctx.restore();
 
   ctx.beginPath();
-  ctx.arc(frame.centerX, frame.centerY, frame.radius, 0, Math.PI * 2);
-  ctx.strokeStyle = 'rgba(87, 66, 61, 0.9)';
+  circlePath(ctx, viewport);
+  ctx.strokeStyle = RIM_STROKE;
   ctx.lineWidth = 1;
   ctx.stroke();
 
+  if (showsBelowHorizon) {
+    ctx.beginPath();
+    circlePath(ctx, horizon);
+    ctx.strokeStyle = RIM_STROKE;
+    ctx.setLineDash([4, 4]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  const labelRadius = Math.max(0, Math.min(viewport.radius, horizon.radius) - 16);
   for (const { key, azimuth } of CARDINAL_AZIMUTHS) {
     const rad = screenAzimuth(azimuth, headingDegrees) * DEG_TO_RAD;
-    const labelRadius = Math.max(0, frame.radius - 16);
     const x = frame.centerX + Math.sin(rad) * labelRadius;
     const y = frame.centerY - Math.cos(rad) * labelRadius;
     ctx.fillStyle = accent;

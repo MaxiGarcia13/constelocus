@@ -119,6 +119,9 @@ export function App() {
               }
               selectConstellation(id);
             }}
+            offsetMinutes={offsetMinutes}
+            onOffsetChange={setOffsetMinutes}
+            onResetTime={resetToNow}
             dock={!exploreOpen
               ? (
                   <MobileBottomDock

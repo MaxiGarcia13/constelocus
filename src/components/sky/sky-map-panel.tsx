@@ -5,10 +5,11 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SkyCanvas } from '@/components/sky/sky-canvas';
 import { SurfacePanel } from '@/components/ui/surface-panel';
-import { EMPTY_INSETS } from '@/domain/project';
+import { EMPTY_INSETS, minVisibleAltitude } from '@/domain/project';
 import { hitTestConstellation } from '@/domain/sky-hit';
 import { buildSkyModel } from '@/domain/sky-model';
 import { useSkyCameraGestures } from '@/hooks/use-sky-camera-gestures';
+import { useSkySpin } from '@/hooks/use-sky-spin';
 import { cn } from '@/lib/cn';
 import { clampSkyPan, clampSkyZoom, stepSkyZoom } from '@/lib/sky-zoom';
 
@@ -21,6 +22,9 @@ interface SkyMapPanelProps {
   display: SkyMapDisplayOptions;
   onDisplayChange: (next: SkyMapDisplayOptions) => void;
   onSelectConstellation: (id: string | null) => void;
+  offsetMinutes: number;
+  onOffsetChange: (minutes: number) => void;
+  onResetTime: () => void;
   dock?: ReactNode;
 }
 
@@ -64,6 +68,9 @@ export function SkyMapPanel({
   display,
   onDisplayChange,
   onSelectConstellation,
+  offsetMinutes,
+  onOffsetChange,
+  onResetTime,
   dock = null,
 }: SkyMapPanelProps) {
   const { t } = useTranslation();
@@ -130,8 +137,9 @@ export function SkyMapPanel({
     });
   }
 
-  function resetCamera() {
+  function resetView() {
     patch({ zoom: 1, panX: 0, panY: 0 });
+    onResetTime();
   }
 
   function handleSkyTap(point: { x: number; y: number }) {
@@ -141,6 +149,7 @@ export function SkyMapPanel({
     }
     const rect = node.getBoundingClientRect();
     const { observer: skyObserver, date: skyDate, headingDegrees: heading } = skyRef.current;
+    const camera = displayRef.current;
     const model = buildSkyModel(
       skyObserver,
       skyDate,
@@ -148,8 +157,8 @@ export function SkyMapPanel({
       rect.height,
       EMPTY_INSETS,
       heading ?? 0,
+      minVisibleAltitude(camera.zoom),
     );
-    const camera = displayRef.current;
     const pan = clampSkyPan(camera.panX, camera.panY, camera.zoom, model.frame.radius);
     const hitId = hitTestConstellation(
       model,
@@ -159,6 +168,13 @@ export function SkyMapPanel({
     );
     selectRef.current(hitId);
   }
+
+  const spinSky = useSkySpin({
+    offsetMinutes,
+    onOffsetChange,
+    headingDegrees,
+    horizonRadiusRef,
+  });
 
   useSkyCameraGestures({
     targetRef: previewRef,
@@ -170,6 +186,7 @@ export function SkyMapPanel({
     horizonRadiusRef,
     onCameraChange: setCamera,
     onTap: handleSkyTap,
+    onSpin: spinSky,
   });
 
   return (
@@ -199,7 +216,7 @@ export function SkyMapPanel({
             type="button"
             aria-label={t('sky.resetView')}
             className="rounded px-2 py-1 text-xs font-semibold text-on-surface-variant hover:text-primary"
-            onClick={resetCamera}
+            onClick={resetView}
           >
             {t('sky.reset')}
           </button>
@@ -259,7 +276,7 @@ export function SkyMapPanel({
 
       <div
         ref={previewRef}
-        className="relative mx-auto min-h-0 w-full max-w-full flex-1 touch-none overflow-hidden bg-surface-dim lg:rounded-md"
+        className="relative mx-auto min-h-0 w-full max-w-full flex-1 cursor-grab touch-none overflow-hidden bg-surface-dim active:cursor-grabbing lg:rounded-md"
       >
         <SkyCanvas
           observer={observer}

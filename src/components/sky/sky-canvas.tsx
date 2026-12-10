@@ -3,7 +3,7 @@ import type { Observer } from '@/domain/observe';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { drawSky } from '@/components/sky/draw-sky';
-import { EMPTY_INSETS } from '@/domain/project';
+import { EMPTY_INSETS, minVisibleAltitude } from '@/domain/project';
 import { buildSkyModel } from '@/domain/sky-model';
 import { formatConstellationName } from '@/i18n/format-catalog';
 import { clampSkyPan } from '@/lib/sky-zoom';
@@ -64,7 +64,15 @@ function paintSky(
   context.setTransform(dpr, 0, 0, dpr, 0, 0);
 
   const headingValue = headingDegrees ?? 0;
-  const model = buildSkyModel(observer, date, rect.width, rect.height, EMPTY_INSETS, headingValue);
+  const model = buildSkyModel(
+    observer,
+    date,
+    rect.width,
+    rect.height,
+    EMPTY_INSETS,
+    headingValue,
+    minVisibleAltitude(display.zoom),
+  );
   const pan = clampSkyPan(display.panX, display.panY, display.zoom, model.frame.radius);
 
   drawSky(context, {

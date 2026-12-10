@@ -35,6 +35,7 @@ export function buildSkyModel(
   height: number,
   insets: ProjectionInsets = EMPTY_INSETS,
   headingDegrees = 0,
+  minAltitudeDegrees = 0,
 ): SkyModel {
   const frame = createProjectionFrame(width, height, insets);
   const projectedStars: ProjectedStar[] = [];
@@ -42,7 +43,7 @@ export function buildSkyModel(
 
   for (const star of stars) {
     const horizontal = equatorialToHorizontal(star.raHours, star.decDegrees, observer, date);
-    const point = projectHorizontal(horizontal, frame, headingDegrees);
+    const point = projectHorizontal(horizontal, frame, headingDegrees, minAltitudeDegrees);
     if (!point) {
       continue;
     }

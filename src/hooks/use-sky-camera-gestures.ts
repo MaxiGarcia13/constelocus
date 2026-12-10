@@ -9,6 +9,7 @@ interface UseSkyCameraGesturesOptions {
   horizonRadiusRef: RefObject<number>;
   onCameraChange: (camera: SkyCamera) => void;
   onTap?: (point: { x: number; y: number }) => void;
+  onSpin?: (dragPixels: number) => void;
 }
 
 const TAP_MOVE_THRESHOLD_PX = 8;
@@ -36,13 +37,16 @@ export function useSkyCameraGestures({
   horizonRadiusRef,
   onCameraChange,
   onTap,
+  onSpin,
 }: UseSkyCameraGesturesOptions): void {
   const cameraRef = useRef(camera);
   const onCameraChangeRef = useRef(onCameraChange);
   const onTapRef = useRef(onTap);
+  const onSpinRef = useRef(onSpin);
   cameraRef.current = camera;
   onCameraChangeRef.current = onCameraChange;
   onTapRef.current = onTap;
+  onSpinRef.current = onSpin;
 
   useEffect(() => {
     const element = targetRef.current;
@@ -56,6 +60,7 @@ export function useSkyCameraGestures({
     let pinchStartFocus = { x: 0, y: 0 };
     let pinchActive = false;
     let panning = false;
+    let spinning = false;
     let panPointerId: number | null = null;
     let lastClientX = 0;
     let lastClientY = 0;
@@ -92,6 +97,13 @@ export function useSkyCameraGestures({
         return;
       }
       event.preventDefault();
+      const horizontalSwipe = Math.abs(event.deltaX) > Math.abs(event.deltaY);
+      if (horizontalSwipe) {
+        if (cameraRef.current.zoom <= 1) {
+          onSpinRef.current?.(-event.deltaX);
+        }
+        return;
+      }
       const factor = Math.exp(-event.deltaY * 0.0015);
       const nextZoom = clampSkyZoom(cameraRef.current.zoom * factor);
       const focus = localPoint(event.clientX, event.clientY);
@@ -118,10 +130,9 @@ export function useSkyCameraGestures({
       tapStartX = event.clientX;
       tapStartY = event.clientY;
       tapMoved = false;
-      if (cameraRef.current.zoom <= 1) {
-        return;
-      }
-      panning = true;
+      // Mode is fixed at pointer down so zooming mid-drag never turns a pan into a time change.
+      spinning = cameraRef.current.zoom <= 1;
+      panning = !spinning;
       panPointerId = event.pointerId;
       lastClientX = event.clientX;
       lastClientY = event.clientY;
@@ -135,7 +146,7 @@ export function useSkyCameraGestures({
           tapMoved = true;
         }
       }
-      if (!panning || event.pointerId !== panPointerId) {
+      if (event.pointerId !== panPointerId || (!panning && !spinning)) {
         return;
       }
       event.preventDefault();
@@ -143,6 +154,12 @@ export function useSkyCameraGestures({
       const dy = event.clientY - lastClientY;
       lastClientX = event.clientX;
       lastClientY = event.clientY;
+      if (spinning) {
+        if (tapMoved) {
+          onSpinRef.current?.(dx);
+        }
+        return;
+      }
       publish({
         zoom: cameraRef.current.zoom,
         panX: cameraRef.current.panX + dx,
@@ -155,6 +172,7 @@ export function useSkyCameraGestures({
         return;
       }
       panning = false;
+      spinning = false;
       panPointerId = null;
       if (target.hasPointerCapture(event.pointerId)) {
         target.releasePointerCapture(event.pointerId);
@@ -188,6 +206,7 @@ export function useSkyCameraGestures({
         return;
       }
       panning = false;
+      spinning = false;
       panPointerId = null;
       tapPointerId = null;
       tapMoved = true;
