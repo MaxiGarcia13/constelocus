@@ -35,10 +35,10 @@ export function TonightList({ items, selectedId, onSelect }: TonightListProps) {
                     <button
                       type="button"
                       className={cn(
-                        'flex w-full items-center justify-between gap-4 rounded-md px-4 py-2 text-left transition',
+                        'flex w-full items-center justify-between gap-4 rounded-md border border-outline-variant px-4 py-2 text-left transition',
                         selected
-                          ? 'bg-surface-container-high text-primary'
-                          : 'bg-surface-container-low text-on-surface hover:bg-surface-container-high',
+                          ? 'border-primary/40 bg-surface-container-high text-primary'
+                          : 'bg-surface-container text-on-surface hover:bg-surface-container-high',
                       )}
                       onClick={() => onSelect(item.constellation.id)}
                     >

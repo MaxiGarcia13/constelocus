@@ -25,18 +25,18 @@ export function ExplorePanels({
   onJumpToBestTime,
 }: ExplorePanelsProps) {
   return (
-    <div className="flex size-full min-h-0 flex-col gap-2 overflow-hidden lg:gap-4">
+    <div className="flex size-full min-h-0 flex-col gap-2 overflow-y-auto overscroll-contain lg:gap-4">
       <div className="shrink-0">
         <SearchBar onSelectConstellation={onSelectConstellation} onSelectStar={onSelectStar} />
       </div>
-      <div className="min-h-0 shrink overflow-y-auto overscroll-contain">
+      <div className="shrink-0">
         <DetailPanel
           sighting={selectedSighting}
           onJumpToBestTime={onJumpToBestTime}
           onClearSelection={onClearSelection}
         />
       </div>
-      <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+      <div className="flex min-h-48 flex-1 flex-col">
         <TonightList items={tonight} selectedId={selectedId} onSelect={onToggleConstellation} />
       </div>
     </div>

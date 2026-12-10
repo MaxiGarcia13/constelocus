@@ -97,7 +97,7 @@ export function DetailPanel({ sighting, onJumpToBestTime, onClearSelection }: De
 
       <div className="flex flex-col gap-1 pt-2 lg:gap-2 lg:pt-4">
         <p className="font-display text-sm font-semibold text-on-surface">{t('detail.originTitle')}</p>
-        <p className="line-clamp-3 text-sm text-on-surface-variant lg:line-clamp-4">
+        <p className="line-clamp-2 text-sm text-on-surface-variant lg:line-clamp-4">
           {sighting.constellation.mythology}
         </p>
       </div>
