@@ -13,6 +13,9 @@ const CARDINAL_AZIMUTHS = [
 ] as const;
 
 const ALT_GRID_DEGREES = [30, 60];
+const FREE_LABEL_MAX_MAGNITUDE = 2;
+const MAX_FREE_STAR_LABELS = 10;
+const ALWAYS_LABEL_STAR_IDS = new Set(['alp-umi']);
 
 export type CardinalLabels = Record<(typeof CARDINAL_AZIMUTHS)[number]['key'], string>;
 
@@ -117,7 +120,35 @@ export function drawSky(
     }
   }
 
-  const labeledStars = new Set<string>();
+  const brightestSelectedId = selectedConstellationId
+    ? constellationsById[selectedConstellationId]?.brightestStarId
+    : undefined;
+  const freeLabelIds = new Set(
+    projectedStars
+      .filter((item) => {
+        if (ALWAYS_LABEL_STAR_IDS.has(item.star.id)) {
+          return true;
+        }
+        if (selectedMembers.has(item.star.id)) {
+          return false;
+        }
+        return item.star.magnitude <= FREE_LABEL_MAX_MAGNITUDE;
+      })
+      .sort((left, right) => {
+        const leftPriority = ALWAYS_LABEL_STAR_IDS.has(left.star.id) ? 0 : 1;
+        const rightPriority = ALWAYS_LABEL_STAR_IDS.has(right.star.id) ? 0 : 1;
+        if (leftPriority !== rightPriority) {
+          return leftPriority - rightPriority;
+        }
+        return left.star.magnitude - right.star.magnitude;
+      })
+      .slice(0, MAX_FREE_STAR_LABELS)
+      .map((item) => item.star.id),
+  );
+  if (brightestSelectedId) {
+    freeLabelIds.add(brightestSelectedId);
+  }
+
   const mappedSelected: Array<{ x: number; y: number }> = [];
   for (const item of projectedStars) {
     const selected = selectedMembers.has(item.star.id);
@@ -131,15 +162,8 @@ export function drawSky(
     ctx.fillStyle = selected ? highlight : fog;
     ctx.fill();
 
-    const shouldLabel
-      = showLabels
-        && !selected
-        && item.star.magnitude <= 1.2
-        && labeledStars.size < 10
-        && !labeledStars.has(item.star.id);
-    if (shouldLabel) {
-      labeledStars.add(item.star.id);
-      ctx.fillStyle = accent;
+    if (showLabels && freeLabelIds.has(item.star.id)) {
+      ctx.fillStyle = selected ? highlight : accent;
       ctx.font = '500 11px Commissioner, sans-serif';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'bottom';
