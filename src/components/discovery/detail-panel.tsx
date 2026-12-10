@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { SurfacePanel } from '@/components/ui/surface-panel';
 import { formatPeakTime } from '@/domain/tonight';
-import { formatConstellationName } from '@/i18n/format-catalog';
+import { formatConstellationName, formatMythology } from '@/i18n/format-catalog';
 import { formatCardinalAbbrev, formatWhereToLook } from '@/i18n/format-directions';
 
 interface DetailPanelProps {
@@ -97,8 +97,8 @@ export function DetailPanel({ sighting, onJumpToBestTime, onClearSelection }: De
 
       <div className="flex flex-col gap-1 pt-2 lg:gap-2 lg:pt-4">
         <p className="font-display text-sm font-semibold text-on-surface">{t('detail.originTitle')}</p>
-        <p className="line-clamp-2 text-sm text-on-surface-variant lg:line-clamp-4">
-          {sighting.constellation.mythology}
+        <p className="text-sm text-on-surface-variant">
+          {formatMythology(t, sighting.constellation.id)}
         </p>
       </div>
 
