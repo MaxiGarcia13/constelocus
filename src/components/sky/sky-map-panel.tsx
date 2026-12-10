@@ -286,9 +286,9 @@ export function SkyMapPanel({
           headingDegrees={headingDegrees}
           display={display}
         />
-
-        {dock}
       </div>
+
+      {dock}
     </SurfacePanel>
   );
 }

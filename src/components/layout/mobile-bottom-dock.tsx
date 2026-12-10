@@ -31,8 +31,8 @@ export function MobileBottomDock({
   });
 
   return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden">
-      <div className="pointer-events-auto flex items-center gap-2 rounded-full bg-surface-dim/75 p-2 shadow-[0_8px_24px_rgb(0_0_0/0.45)] ring-1 ring-white/10 backdrop-blur-md">
+    <div className="shrink-0 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 lg:hidden">
+      <div className="flex items-center gap-2 rounded-full bg-surface-dim/75 p-2 shadow-[0_8px_24px_rgb(0_0_0/0.45)] ring-1 ring-white/10 backdrop-blur-md">
         <button
           type="button"
           aria-label={t('time.resetNow')}
