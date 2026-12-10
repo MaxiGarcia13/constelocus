@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SkyCanvas } from '@/components/sky/sky-canvas';
 import { SurfacePanel } from '@/components/ui/surface-panel';
-import { EMPTY_INSETS, minVisibleAltitude } from '@/domain/project';
+import { CARDINAL_EDGE_PAD, EMPTY_INSETS, minVisibleAltitude } from '@/domain/project';
 import { hitTestConstellation } from '@/domain/sky-hit';
 import { buildSkyModel } from '@/domain/sky-model';
 import { useAnimatedOffset } from '@/hooks/use-animated-offset';
@@ -28,8 +28,6 @@ interface SkyMapPanelProps {
   onResetTime: () => void;
   dock?: ReactNode;
 }
-
-const CARDINAL_EDGE_PAD = 20;
 
 function MapToggle({
   label,

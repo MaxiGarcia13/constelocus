@@ -104,9 +104,13 @@ export function SkyCanvas({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const cardinalLabels: CardinalLabels = {
     n: t('sky.cardinal.n'),
+    ne: t('sky.cardinal.ne'),
     e: t('sky.cardinal.e'),
+    se: t('sky.cardinal.se'),
     s: t('sky.cardinal.s'),
+    sw: t('sky.cardinal.sw'),
     w: t('sky.cardinal.w'),
+    nw: t('sky.cardinal.nw'),
   };
   const constellationLabel = selectedConstellationId
     ? formatConstellationName(t, selectedConstellationId)

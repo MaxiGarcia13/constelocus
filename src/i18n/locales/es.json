@@ -45,9 +45,13 @@
     "canvasAria": "Mapa del cielo nocturno",
     "cardinal": {
       "n": "N",
+      "ne": "NE",
       "e": "E",
+      "se": "SE",
       "s": "S",
-      "w": "O"
+      "sw": "SO",
+      "w": "O",
+      "nw": "NO"
     }
   },
   "time": {

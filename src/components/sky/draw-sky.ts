@@ -1,17 +1,13 @@
+import type { CardinalLabels } from '@/components/sky/draw-sky-chrome';
 import type { SkyModel } from '@/domain/sky-model';
 import type { SkyCamera } from '@/lib/sky-zoom';
+import { drawCardinalLabels, strokeSkyRims } from '@/components/sky/draw-sky-chrome';
 import { drawConstellationLines, drawStarDots } from '@/components/sky/draw-sky-objects';
 import { constellationsById } from '@/data/constellations';
 import { DEG_TO_RAD } from '@/domain/angles';
-import { screenAzimuth } from '@/domain/heading';
 import { mapSkyPoint } from '@/lib/sky-zoom';
 
-const CARDINAL_AZIMUTHS = [
-  { key: 'n', azimuth: 0 },
-  { key: 'e', azimuth: 90 },
-  { key: 's', azimuth: 180 },
-  { key: 'w', azimuth: 270 },
-] as const;
+export type { CardinalLabels } from '@/components/sky/draw-sky-chrome';
 
 const ALT_GRID_DEGREES = [30, 60];
 const FREE_LABEL_MAX_MAGNITUDE = 2;
@@ -19,9 +15,6 @@ const MAX_FREE_STAR_LABELS = 10;
 const ALWAYS_LABEL_STAR_IDS = new Set(['alp-umi']);
 const BELOW_HORIZON_ALPHA = 0.35;
 const GROUND_FILL = 'rgba(12, 7, 6, 0.55)';
-const RIM_STROKE = 'rgba(87, 66, 61, 0.9)';
-
-export type CardinalLabels = Record<(typeof CARDINAL_AZIMUTHS)[number]['key'], string>;
 
 export interface DrawSkyOptions {
   model: SkyModel;
@@ -105,7 +98,16 @@ export function drawSky(
     showAltGrid = false,
     constellationLabel = null,
     camera = { zoom: 1, panX: 0, panY: 0 },
-    cardinalLabels = { n: 'N', e: 'E', s: 'S', w: 'W' },
+    cardinalLabels = {
+      n: 'N',
+      ne: 'NE',
+      e: 'E',
+      se: 'SE',
+      s: 'S',
+      sw: 'SW',
+      w: 'W',
+      nw: 'NW',
+    },
   }: DrawSkyOptions,
 ): void {
   const { frame, projectedStars } = model;
@@ -229,30 +231,6 @@ export function drawSky(
 
   ctx.restore();
 
-  ctx.beginPath();
-  circlePath(ctx, viewport);
-  ctx.strokeStyle = RIM_STROKE;
-  ctx.lineWidth = 1;
-  ctx.stroke();
-
-  if (showsBelowHorizon) {
-    ctx.beginPath();
-    circlePath(ctx, horizon);
-    ctx.strokeStyle = RIM_STROKE;
-    ctx.setLineDash([4, 4]);
-    ctx.stroke();
-    ctx.setLineDash([]);
-  }
-
-  const labelRadius = Math.max(0, Math.min(viewport.radius, horizon.radius) - 16);
-  for (const { key, azimuth } of CARDINAL_AZIMUTHS) {
-    const rad = screenAzimuth(azimuth, headingDegrees) * DEG_TO_RAD;
-    const x = frame.centerX + Math.sin(rad) * labelRadius;
-    const y = frame.centerY - Math.cos(rad) * labelRadius;
-    ctx.fillStyle = accent;
-    ctx.font = '600 12px "Mona Sans", sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(cardinalLabels[key], x, y);
-  }
+  strokeSkyRims(ctx, viewport, showsBelowHorizon ? horizon : null, headingDegrees);
+  drawCardinalLabels(ctx, viewport, headingDegrees, cardinalLabels);
 }

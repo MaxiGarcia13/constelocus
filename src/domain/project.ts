@@ -24,7 +24,7 @@ export interface ProjectionFrame {
 
 export const EMPTY_INSETS: ProjectionInsets = { top: 0, right: 0, bottom: 0, left: 0 };
 
-const CARDINAL_EDGE_PAD = 20;
+export const CARDINAL_EDGE_PAD = 28;
 
 export function createProjectionFrame(
   width: number,
